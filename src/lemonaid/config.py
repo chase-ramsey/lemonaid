@@ -59,6 +59,8 @@ def get_default_config() -> str:
 [tmux-window]
 # Apps hidden behind an interpreter whose names should replace the directory.
 named_processes = []
+# Show a lemon's name as the label of the tab it runs in.
+# lemon_names = true
 
 [wezterm]
 # How to resolve pane from notification metadata
@@ -117,6 +119,8 @@ class TmuxWindowConfig:
     # Entrypoints hidden behind an interpreter process. Once found in the pane
     # process tree, these replace the directory with the configured name.
     named_processes: tuple[str, ...] = ()
+    # Label a tab with the name of the lemon in its active pane.
+    lemon_names: bool = False
 
 
 @dataclass
@@ -773,6 +777,7 @@ def _parse_config(data: dict[str, Any]) -> Config:
         )
         if isinstance(named_processes, list)
         else (),
+        lemon_names=tmux_window_data.get("lemon_names") is True,
     )
 
     tui_data = data.get("tui", {})
