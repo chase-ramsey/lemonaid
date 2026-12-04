@@ -105,6 +105,12 @@ def test_named_tmux_window_processes_default_to_empty():
     assert _parse_config({}).tmux_window.named_processes == ()
 
 
+def test_lemon_names_in_tmux_tab_labels_are_off_unless_set_to_true():
+    assert _parse_config({}).tmux_window.lemon_names is False
+    assert _parse_config({"tmux-window": {"lemon_names": True}}).tmux_window.lemon_names is True
+    assert _parse_config({"tmux-window": {"lemon_names": "yes"}}).tmux_window.lemon_names is False
+
+
 def test_harness_window_defaults_to_resume_window_at_use_time():
     config = _parse_config({"tmux-session": {"resume_window": 1}})
 

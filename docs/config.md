@@ -232,6 +232,7 @@ default = "claude"
 | Key | Default | Description |
 |-----|---------|-------------|
 | `named_processes` | `[]` | Console-script or application names to show by themselves in the tmux status line when they run behind Python, Node, or another recognized interpreter. |
+| `lemon_names` | `false` | Label a tmux tab with the name of the Claude or Codex lemon in its active pane, in place of `claude` or `codex`. See [Lemon names](tmux.md#lemon-names). |
 
 For example, to show `queue-console` instead of its working-directory name:
 
