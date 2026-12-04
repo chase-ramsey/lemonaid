@@ -1,13 +1,19 @@
 """The label client keeps every window's label option current on a private tmux server."""
 
+import os
 import shutil
+import subprocess
+import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 import pytest
 
+from lemonaid.brief import attached, identity, store
 from lemonaid.front_end.tmux import label_client, label_session, window_labels
+from lemonaid.inbox import db
 
 from . import shared
 
@@ -85,7 +91,7 @@ def test_a_listing_queued_behind_label_writes_still_reaches_relabelling(server, 
     serving = threading.Thread(target=label_client._serve, args=(session,), daemon=True)
     serving.start()
     shared.until(lambda: session.listing)  # attached, and its own first listing is out
-    window = window_labels.Window("@0", "", "/tmp", "sleep", "1", "")
+    window = window_labels.Window("@0", "", "/tmp", "sleep", "1", "%0", "1", "")
 
     session.relabel(["\t".join(window)])  # two option writes for the window
     session.listing.clear()
@@ -119,3 +125,117 @@ def test_stopping_removes_the_helper_session(server):
     client.join(10)
 
     assert tmux("list-sessions", "-F", "#{session_name}") == "work"
+
+
+def _harness_window(tmux, directory: Path, harness: str) -> tuple[str, list[str | int]]:
+    """Open a window whose pane runs a stand-in for *harness*: (its target, its pane identity
+    as a hook records it).
+
+    The stand-in is a Python script named for the harness, run as a child of the pane's
+    shell, where `named_processes` makes the label find it.
+    """
+    script = directory / harness
+    script.write_text("import time\ntime.sleep(600)\n")
+    target = tmux(
+        *(
+            "new-window",
+            "-d",
+            "-t",
+            "work",
+            "-c",
+            "/tmp",
+            "-P",
+            "-F",
+            "#{session_name}:#{window_index}",
+        ),
+        f"{sys.executable} {script}; :",
+    )
+    pane, started, pid = tmux(
+        "display-message", "-p", "-t", target, "#{pane_id} #{start_time} #{pane_pid}"
+    ).split()
+    shared.until(lambda: subprocess.run(["pgrep", "-P", pid], capture_output=True).returncode == 0)
+    return target, [pane, int(started)]
+
+
+def _configure(harness: str, lemon_names: bool) -> None:
+    Path(os.environ["LEMONAID_CONFIG"]).write_text(
+        f'[tmux-window]\nnamed_processes = ["{harness}"]\n'
+        f"lemon_names = {str(lemon_names).lower()}\n"
+    )
+
+
+def _record(channel: str, pane: list[str | int]) -> None:
+    with db.connect() as conn:
+        db.add(conn, channel, "", metadata={"tmux_pane_identity": pane}, switch_source="tmux")
+
+
+def _attach_brief(channel: str, lemon_id: str) -> None:
+    path = store.briefs_dir() / f"{lemon_id.split('.')[0]}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"# x\n\nBrief-ID: {lemon_id}\n")
+    with db.connect() as conn:
+        identity.ensure(conn, path)
+        attached.attach(conn, channel, path)
+
+
+def test_a_lemons_window_is_labelled_with_its_name_when_the_option_is_on(server, tmp_path):
+    socket, tmux = server
+    _configure("codex", lemon_names=True)
+    target, pane = _harness_window(tmux, tmp_path, "codex")
+    _record("codex:a", pane)
+    _attach_brief("codex:a", "CoverFun.tab-labels")
+    stop = threading.Event()
+    client = threading.Thread(target=lambda: label_client.run(socket, stop))
+    client.start()
+    try:
+        shared.until(lambda: "CoverFun" in _label(tmux, target))
+
+        assert "codex" not in _label(tmux, target)
+        assert "CoverFun" in _label(tmux, target, window_labels.CURRENT_LABEL)
+        assert "CoverFun" not in _label(tmux, "work:0")
+    finally:
+        stop.set()
+        client.join(10)
+
+
+def test_a_lemons_window_keeps_its_plain_label_when_the_option_is_off(server, tmp_path):
+    socket, tmux = server
+    _configure("codex", lemon_names=False)
+    target, pane = _harness_window(tmux, tmp_path, "codex")
+    _record("codex:a", pane)
+    _attach_brief("codex:a", "CoverFun.tab-labels")
+    stop = threading.Event()
+    client = threading.Thread(target=lambda: label_client.run(socket, stop))
+    client.start()
+    try:
+        shared.until(lambda: "codex" in _label(tmux, target))
+        tmux("select-window", "-t", target)  # a switch lists nothing with the option off
+        time.sleep(1.5)  # longer than tmux takes to report a change
+
+        assert "codex" in _label(tmux, target) and "CoverFun" not in _label(tmux, target)
+    finally:
+        stop.set()
+        client.join(10)
+
+
+def test_a_brief_attached_to_a_labelled_window_shows_at_the_next_window_switch(server, tmp_path):
+    socket, tmux = server
+    _configure("claude", lemon_names=True)
+    target, pane = _harness_window(tmux, tmp_path, "claude")
+    _record("claude:a", pane)
+    stop = threading.Event()
+    client = threading.Thread(target=lambda: label_client.run(socket, stop))
+    client.start()
+    try:
+        shared.until(lambda: "claude" in _label(tmux, target))
+        time.sleep(1.5)  # until tmux has reported the changes of the client's own start
+
+        _attach_brief("claude:a", "CoverFun.tab-labels")
+        time.sleep(1.5)  # nothing about the pane changed, so tmux reports nothing
+        assert "CoverFun" not in _label(tmux, target)
+
+        tmux("select-window", "-t", target)
+        shared.until(lambda: "CoverFun" in _label(tmux, target))
+    finally:
+        stop.set()
+        client.join(10)

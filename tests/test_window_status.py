@@ -189,3 +189,38 @@ def test_claude_exe_reads_as_claude_in_claudes_color():
     )
     assert window_status.format_process("claude.exe", False) == f"#[fg={green}]claude#[fg=default]"
     assert window_status.format_process("2.1.12", False) == f"#[fg={green}]claude#[fg=default]"
+
+
+def test_a_lemons_name_is_the_whole_label_of_a_claude_or_codex_window():
+    color = window_status.get_color("CoverFun")
+
+    for process in ("claude", "claude.exe", "2.1.12", "codex"):
+        for active in (False, True):
+            assert window_status.format_window(
+                "/work/repo", process, active=active, lemon_name="CoverFun"
+            ) == (f"#[fg={color}]CoverFun#[fg=default]")
+
+
+def test_a_lemons_name_is_the_label_when_only_the_title_names_the_harness():
+    color = window_status.get_color("CoverFun")
+
+    assert window_status.format_window("/work/repo", "node", "codex", lemon_name="CoverFun") == (
+        f"#[fg={color}]CoverFun#[fg=default]"
+    )
+    assert window_status.format_window(
+        "/work/repo", "node", "serve", lemon_name="CoverFun"
+    ) == window_status.format_window("/work/repo", "node", "serve")
+
+
+def test_a_lemons_name_is_not_shown_once_its_pane_runs_something_else():
+    for process in ("zsh", "vim", "opencode", "sleep", None):
+        assert window_status.format_window(
+            "/work/repo", process, lemon_name="CoverFun"
+        ) == window_status.format_window("/work/repo", process)
+
+
+def test_no_name_leaves_a_claude_label_as_it_was():
+    assert window_status.format_window(
+        "/work/repo", "claude", lemon_name=None
+    ) == window_status.format_window("/work/repo", "claude")
+    assert "codex" in window_status.format_window("/work/repo", "codex", lemon_name="")

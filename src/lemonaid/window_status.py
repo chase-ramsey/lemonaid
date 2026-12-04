@@ -113,6 +113,9 @@ _SHELL_INTERPRETERS_RE = re.compile(r"^python\d*(?:\.\d+)?$")
 
 _NODE_APP_NAMES = {"codex", "opencode"}
 
+# Harnesses whose inbox row records the tmux pane they run in, so a tab can show their lemon.
+_PANE_RECORDING_HARNESSES = ("claude", "codex")
+
 _VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 
 
@@ -120,6 +123,17 @@ def _normalize_claude(process: str) -> str:
     """Claude Code, whose process is named for its version (`2.1.12`) or `claude.exe`, as
     `claude`; any other *process* unchanged."""
     return "claude" if process == "claude.exe" or _VERSION_RE.match(process) else process
+
+
+def _lemon_label(lemon_name: str | None, process: str | None) -> str | None:
+    """*lemon_name* as a whole tab label, when *process* is a harness that records its pane.
+
+    A lemon that crashed can keep its inbox row while its pane shows a shell, so the
+    name is used only while its harness runs.
+    """
+    if lemon_name and process in _PANE_RECORDING_HARNESSES:
+        return f"#[fg={get_color(lemon_name)}]{lemon_name}#[fg=default]"
+    return None
 
 
 def _detect_named_app(pane_pid: str, names: Collection[str]) -> str | None:
@@ -271,7 +285,10 @@ def format_window(
     active: bool = False,
     pane_pid: str | None = None,
     named_processes: Collection[str] = (),
+    lemon_name: str | None = None,
 ) -> str:
+    """A window's tab label. *lemon_name*, the name of the lemon in its active pane, is
+    the whole label when the pane runs Claude or Codex."""
     named_processes = frozenset(named_processes)
     path = _plain_path(path)
 
@@ -293,6 +310,9 @@ def format_window(
         if detected:
             process = detected
 
+    if named := _lemon_label(lemon_name, process):
+        return named
+
     # Standalone apps: show ONLY the process name, no directory
     if process in STANDALONE_PROCESSES or process in named_processes:
         color = _get_process_color(process, active)
@@ -308,6 +328,8 @@ def format_window(
         app_name = extract_app_from_title(title, path, named_processes)
         if app_name:
             process = app_name
+            if named := _lemon_label(lemon_name, process):
+                return named
             if process in STANDALONE_PROCESSES or process in named_processes:
                 color = _get_process_color(process, active)
                 return f"#[fg={color}]{process}#[fg=default]"
