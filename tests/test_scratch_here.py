@@ -15,7 +15,7 @@ import pytest
 from lemonaid.front_end.tmux import here, scratch
 
 
-def test_a_pane_lemons_itself(monkeypatch):
+def test_a_pane_names_itself(monkeypatch):
     monkeypatch.setenv("TMUX_PANE", "%12")
 
     assert here.target() == ["-t", "%12"]

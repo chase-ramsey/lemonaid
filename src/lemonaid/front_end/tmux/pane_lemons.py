@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ... import brief
+from ...brief import names
 from ...inbox import db, emoji, ended
 from ...log import get_logger
 
@@ -49,7 +50,7 @@ def _running(metadata: abc.Mapping[str, ty.Any]) -> bool:
 
 def _lemon(row: db.Notification, brief_id: str, set_emoji: str) -> Lemon | None:
     """The row's lemon, or None when it has no brief or an older brief ID with no name."""
-    name, slug = brief.names.split_id(brief_id)
+    name, slug = names.split_id(brief_id)
     model = row.metadata.get("model")
     return Lemon(name, slug, model if isinstance(model, str) else "", set_emoji) if name else None
 
