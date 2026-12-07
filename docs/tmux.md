@@ -544,12 +544,7 @@ The template is a Python format string. A field can take a format spec, such as 
 
 The label client finds the lemon by the pane its hook recorded, so the label does not depend on the pane's title. A tab uses the template only when its active pane runs Claude or Codex and that session has a brief whose ID has a name. A lemon with no brief, or an older brief ID with no name, keeps its usual label, and so does a template that comes out blank, such as `{emoji}` for a lemon with no emoji. The label's color comes from a hash of the lemon's name, as a directory's does, so two lemons can share one. The model is empty until a new lemon's first reply.
 
-The label client checks the lemons when it lists the windows, and does no work in between:
-
-- **A label gains its lemon** after the brief is attached, at the first switch of window, session or a window's active pane, or change to the title, path or command of a window's active pane. A lemon's next prompt is one such change when lemonaid's new session title changes its pane title. Until then a new lemon reads `claude`. Its model shows the same way, after its first reply.
-- **A label loses its lemon** the same way after the brief is detached. When the harness exits, the label goes back within about a second.
-- **A crashed lemon resumed in the same pane** reads `claude` until the first listing after its next prompt.
-- **Setting a template** shows at the next change to a window's active pane, such as a `cd` or a command starting or ending. A window switch alone does not show it, because the label client reads the config only when it lists the windows. Changing or removing a template shows at the next such change or window switch. Restarting the scout host applies any of these at once.
+The label client checks the lemons only when it lists the windows. A label gains its lemon after the brief is attached, at the next switch of window, session or a window's active pane, or change to the title, path or command of a window's active pane; until then the tab keeps its usual label. A newly set template shows at the next change to the title, path or command of a window's active pane, because with no template set, switching windows or sessions lists nothing. Restarting the scout host applies any change at once.
 
 opencode lemons keep their `opencode` label, because their hook records no tmux pane. The `lemonaid-tmux-window-status` command run through `#()` never shows lemon labels.
 
