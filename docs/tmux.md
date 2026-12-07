@@ -540,7 +540,7 @@ which shows `🍋 SkullHen (Opus 5.5)`. The template can use these fields:
 | `{emoji}` | `🦊` | The emoji set for it in the inbox; empty when none is |
 | `{harness}` | `claude` | `claude` or `codex` |
 
-The template is a Python format string. A field can take a format spec, such as `{slug:.15}` to cut the slug to 15 characters; how wide the tab gets is up to you. `{{` and `}}` write literal braces. tmux formats (`#{...}`) can't be used, though styles such as `#[bold]` can. A template with any other field, or one that doesn't parse, is ignored, and any `lemonaid` command that reads the config, such as `lemonaid tmux labels`, prints a `Warning:` line on stderr saying why.
+The template is a Python format string. A field can take a format spec, such as `{slug:.15}` to cut the slug to 15 characters; how wide the tab gets is up to you. `{{` and `}}` write literal braces. tmux formats (`#{...}`) can't be used, though styles such as `#[bold]` can. A template with any other field, a control character such as a line break, or one that doesn't parse, is ignored, and any `lemonaid` command that reads the config, such as `lemonaid tmux labels`, prints a `Warning:` line on stderr saying why.
 
 The label client finds the lemon by the pane its hook recorded, so the label does not depend on the pane's title. A tab uses the template only when its active pane runs Claude or Codex and that session has a brief whose ID has a name. A lemon with no brief, or an older brief ID with no name, keeps its usual label, and so does a template that comes out blank, such as `{emoji}` for a lemon with no emoji. The label's color comes from a hash of the lemon's name, as a directory's does, so two lemons can share one. The model is empty until a new lemon's first reply.
 

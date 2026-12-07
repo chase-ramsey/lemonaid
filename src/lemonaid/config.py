@@ -7,6 +7,7 @@ import re
 import string
 import sys
 import tomllib
+import unicodedata
 from dataclasses import dataclass, field
 from fnmatch import fnmatch
 from pathlib import Path
@@ -540,7 +541,12 @@ def lemon_label_problem(template: str) -> str | None:
     field's value, which formats here as "" and fails on a real lemon. With every spec
     fixed, formatting the template with "" for each field proves it formats with any
     strings, so rendering a lemon's label can't raise.
+
+    A control character is refused too: the label client sends the label in a one-line
+    tmux command, which a line break would split in two.
     """
+    if any(unicodedata.category(char) == "Cc" for char in template):
+        return "it has a control character, such as a line break"
     formatter = string.Formatter()
     try:
         for _, field, spec, _ in formatter.parse(template):

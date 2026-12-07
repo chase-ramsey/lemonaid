@@ -83,6 +83,14 @@ def test_a_label_that_renders_blank_is_none():
 def test_a_template_that_fails_to_format_renders_nothing_instead_of_raising():
     # The config refuses this one; render must still fall back if one gets through.
     assert lemon_label.render("{name:{slug}}", _LEMON, "claude") is None
+    assert lemon_label.render("{nope}", _LEMON, "claude") is None
+    assert lemon_label.render("{name.nope}", _LEMON, "claude") is None
+
+
+def test_a_line_break_in_a_value_becomes_a_space():
+    lemon = Lemon("HandySpell", "tab-labels", "", "🦊\n")
+
+    assert lemon_label.render("{emoji}{name}", lemon, "claude") == "🦊 HandySpell"
 
 
 def test_the_label_is_colored_by_the_lemons_name():

@@ -136,6 +136,8 @@ _INVALID_LEMON_LABELS = [
     "{name:d}",
     "{name:{slug}}",
     "#{session_name}",
+    "{name}\n{slug}",
+    "{name:\n>12}",
 ]
 
 

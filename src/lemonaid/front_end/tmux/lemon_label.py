@@ -7,6 +7,7 @@ as one that renders blank, so the tab keeps its usual label and the label client
 
 import string
 import typing as ty
+import unicodedata
 
 from ...inbox.model_label import model_label
 from ...window_status import get_color
@@ -14,13 +15,16 @@ from .pane_names import Lemon
 
 
 class _TmuxText(string.Formatter):
-    """Formats each field, then doubles its `#` so tmux draws it instead of reading a style.
+    """Formats each field, then doubles its `#` so tmux draws it instead of reading a style,
+    and turns each control character into a space so a line break can't split the tmux
+    command that sets the label.
 
     Doubling after the format spec means `{slug:.15}` can't cut a `##` in half.
     """
 
     def format_field(self, value: ty.Any, format_spec: str) -> str:
-        return super().format_field(value, format_spec).replace("#", "##")
+        text = super().format_field(value, format_spec).replace("#", "##")
+        return "".join(" " if unicodedata.category(c) == "Cc" else c for c in text)
 
 
 def render(template: str, lemon: Lemon, harness: str) -> str | None:
@@ -36,7 +40,7 @@ def render(template: str, lemon: Lemon, harness: str) -> str | None:
     }
     try:
         text = _TmuxText().format(template, **fields)
-    except ValueError:
+    except (ValueError, LookupError, AttributeError):  # LookupError: an unknown field
         return None
     return text if text.strip() else None
 
