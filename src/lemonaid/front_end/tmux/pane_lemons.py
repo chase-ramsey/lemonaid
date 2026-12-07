@@ -35,8 +35,8 @@ class Lemon:
 
 def _pane(metadata: abc.Mapping[str, ty.Any]) -> PaneIdentity | None:
     match metadata.get("tmux_pane_identity"):
-        case [str(pane_id), int(server_started)]:
-            return pane_id, str(server_started)
+        case [str(pane_id), int(server_start)]:
+            return pane_id, str(server_start)
         case _:
             return None
 

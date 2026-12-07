@@ -34,7 +34,7 @@ class Window(ty.NamedTuple):
     command: str
     pane_pid: str
     pane_id: str
-    server_started: str  # as a lemon's hook records it beside the pane ID
+    server_start: str  # as a lemon's hook records it beside the pane ID
     title: str
 
 

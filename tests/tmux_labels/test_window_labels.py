@@ -13,7 +13,7 @@ def test_a_listed_window_carries_its_panes_identity_and_a_title_with_tabs():
         command="claude.exe",
         pane_pid="4242",
         pane_id="%407",
-        server_started="1794836709",
+        server_start="1794836709",
         title="✳ fix\tthe\tparser",
     )
 

@@ -95,7 +95,7 @@ class Session:
             self.window_config = config
         lemons = pane_lemons.read() if config.lemon_label else {}
         listed: Labelled = {
-            w.window_id: (w, lemons.get((w.pane_id, w.server_started)))
+            w.window_id: (w, lemons.get((w.pane_id, w.server_start)))
             for w in map(window_labels.parse, lines)
             if w
         }
