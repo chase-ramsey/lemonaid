@@ -57,37 +57,22 @@ def _lemon(name: str, model: str = "claude-opus-5-5") -> pane_names.Lemon:
     return pane_names.Lemon(name, "tab-labels", model, "")
 
 
-_TEMPLATE = "🍋 {name}"
-
-
 def test_only_windows_whose_label_inputs_or_lemon_changed_are_stale():
     labelled: label_session.Labelled = {
-        "@1": (_window("@1"), None, _TEMPLATE),
-        "@2": (_window("@2"), _lemon("CoverFun"), _TEMPLATE),
-        "@3": (_window("@3"), _lemon("SkullHen"), _TEMPLATE),
-        "@4": (_window("@4"), None, _TEMPLATE),
-        "@6": (_window("@6"), _lemon("FlowFox"), _TEMPLATE),
+        "@1": (_window("@1"), None),
+        "@2": (_window("@2"), _lemon("CoverFun")),
+        "@3": (_window("@3"), _lemon("SkullHen")),
+        "@4": (_window("@4"), None),
+        "@6": (_window("@6"), _lemon("FlowFox")),
     }
     listed: label_session.Labelled = {
-        "@1": (_window("@1"), _lemon("AuditInk"), _TEMPLATE),  # lemon gained
-        "@2": (_window("@2"), None, _TEMPLATE),  # lemon lost, as when its brief is detached
-        "@3": (_window("@3", "zsh"), _lemon("SkullHen"), _TEMPLATE),  # label inputs changed
-        "@4": (_window("@4"), None, _TEMPLATE),  # nothing changed
-        "@5": (_window("@5"), None, _TEMPLATE),  # a new window
-        "@6": (_window("@6"), _lemon("FlowFox", "claude-sonnet-5-5"), _TEMPLATE),  # model
+        "@1": (_window("@1"), _lemon("AuditInk")),  # lemon gained
+        "@2": (_window("@2"), None),  # lemon lost, as when its brief is detached
+        "@3": (_window("@3", "zsh"), _lemon("SkullHen")),  # label inputs changed
+        "@4": (_window("@4"), None),  # nothing changed
+        "@5": (_window("@5"), None),  # a new window
+        "@6": (_window("@6"), _lemon("FlowFox", "claude-sonnet-5-5")),  # its model changed
     }
 
     assert label_session.stale(labelled, listed) == ["@1", "@2", "@3", "@5", "@6"]
     assert label_session.stale(listed, listed) == []
-
-
-def test_an_edited_template_makes_every_window_stale():
-    labelled: label_session.Labelled = {
-        "@1": (_window("@1"), _lemon("CoverFun"), _TEMPLATE),
-        "@2": (_window("@2"), None, _TEMPLATE),
-    }
-    listed = {
-        window_id: (window, lemon, "{name}") for window_id, (window, lemon, _) in labelled.items()
-    }
-
-    assert label_session.stale(labelled, listed) == ["@1", "@2"]

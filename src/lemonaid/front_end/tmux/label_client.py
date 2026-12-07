@@ -101,7 +101,9 @@ def _serve(session: label_session.Session) -> None:
             return
         elif attached:
             for listing in sorted(
-                label_session.listings_for(line, bool(session.socket), bool(session.lemon_label))
+                label_session.listings_for(
+                    line, bool(session.socket), bool(session.window_config.lemon_label)
+                )
             ):
                 session.ask(listing)
 

@@ -1,7 +1,5 @@
 """A lemon's tab label, filled in from the `[tmux-window] lemon_label` template."""
 
-import string
-
 import pytest
 
 from lemonaid.config import LEMON_LABEL_FIELDS
@@ -29,10 +27,11 @@ def test_each_field_is_filled_from_the_lemon_and_its_harness(template, text):
 
 
 def test_render_fills_every_field_the_config_allows():
-    template = "".join(f"{{{field}}}" for field in LEMON_LABEL_FIELDS)
+    template = "|".join(f"{{{field}}}" for field in LEMON_LABEL_FIELDS)
 
-    assert {f for _, f, _, _ in string.Formatter().parse(template)} == set(LEMON_LABEL_FIELDS)
-    assert lemon_label.render(template, _LEMON, "claude")
+    assert lemon_label.render(template, _LEMON, "claude") == (
+        "HandySpell|wordybin-tab-labels|claude-opus-5-5|Opus 5.5|🦊|claude"
+    )
 
 
 def test_a_missing_model_or_emoji_is_empty():

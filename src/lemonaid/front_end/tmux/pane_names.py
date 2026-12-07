@@ -49,7 +49,7 @@ def _running(metadata: abc.Mapping[str, ty.Any]) -> bool:
 
 def _lemon(row: db.Notification, brief_id: str, set_emoji: str) -> Lemon | None:
     """The row's lemon, or None when it has no brief or an older brief ID with no name."""
-    name, slug = brief.identity.brief_name(brief_id), brief.identity.brief_description(brief_id)
+    name, slug = brief.names.split_id(brief_id)
     model = row.metadata.get("model")
     return Lemon(name, slug, model if isinstance(model, str) else "", set_emoji) if name else None
 
