@@ -2,7 +2,7 @@
 
 import pytest
 
-from lemonaid.front_end.tmux import label_session, pane_names, pane_state, window_labels
+from lemonaid.front_end.tmux import label_session, pane_lemons, pane_state, window_labels
 
 _LABELS = f"%subscription-changed {window_labels.SUBSCRIPTION} $1 @2 1 %3 : x"
 _PANES = f"%subscription-changed {pane_state.SUBSCRIPTION} $1 @2 1 %3 : x"
@@ -53,8 +53,8 @@ def _window(window_id: str, command: str = "claude") -> window_labels.Window:
     return window_labels.Window(window_id, "", "/work", command, "41", "%7", "1794836709", "")
 
 
-def _lemon(name: str, model: str = "claude-opus-5-5") -> pane_names.Lemon:
-    return pane_names.Lemon(name, "tab-labels", model, "")
+def _lemon(name: str, model: str = "claude-opus-5-5") -> pane_lemons.Lemon:
+    return pane_lemons.Lemon(name, "tab-labels", model, "")
 
 
 def test_only_windows_whose_label_inputs_or_lemon_changed_are_stale():

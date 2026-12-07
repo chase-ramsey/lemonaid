@@ -206,31 +206,31 @@ def test_a_lemons_label_is_the_whole_label_of_a_claude_or_codex_window():
         for active in (False, True):
             assert (
                 window_status.format_window(
-                    "/work/repo", process, active=active, lemon_label=_lemon_label
+                    "/work/repo", process, active=active, labeller=_lemon_label
                 )
                 == f"lemon on {harness}"
             )
 
 
 def test_a_lemons_label_is_used_when_only_the_title_names_the_harness():
-    assert window_status.format_window("/work/repo", "node", "codex", lemon_label=_lemon_label) == (
+    assert window_status.format_window("/work/repo", "node", "codex", labeller=_lemon_label) == (
         "lemon on codex"
     )
     assert window_status.format_window(
-        "/work/repo", "node", "serve", lemon_label=_lemon_label
+        "/work/repo", "node", "serve", labeller=_lemon_label
     ) == window_status.format_window("/work/repo", "node", "serve")
 
 
 def test_a_lemons_label_is_not_used_once_its_pane_runs_something_else():
     for process in ("zsh", "vim", "opencode", "sleep", None):
         assert window_status.format_window(
-            "/work/repo", process, lemon_label=_lemon_label
+            "/work/repo", process, labeller=_lemon_label
         ) == window_status.format_window("/work/repo", process)
 
 
 def test_no_lemon_label_leaves_a_claude_label_as_it_was():
     usual = window_status.format_window("/work/repo", "claude")
 
-    assert window_status.format_window("/work/repo", "claude", lemon_label=None) == usual
-    assert window_status.format_window("/work/repo", "claude", lemon_label=lambda _: None) == usual
-    assert "codex" in window_status.format_window("/work/repo", "codex", lemon_label=lambda _: None)
+    assert window_status.format_window("/work/repo", "claude", labeller=None) == usual
+    assert window_status.format_window("/work/repo", "claude", labeller=lambda _: None) == usual
+    assert "codex" in window_status.format_window("/work/repo", "codex", labeller=lambda _: None)

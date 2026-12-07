@@ -1,8 +1,7 @@
 """A lemon's tab label, from the `[tmux-window] lemon_label` template.
 
-The config has already refused a template that could fail to format (`lemon_label_problem`),
-and every value here is a string. Even so, a template that raises renders as None, the same
-as one that renders blank, so the tab keeps its usual label and the label client goes on.
+The config refuses a template that could fail to format (`lemon_label_problem`); `render`
+still falls back on one that does, so a gap in that check can't stop the label client.
 """
 
 import string
@@ -11,7 +10,7 @@ import unicodedata
 
 from ...inbox.model_label import model_label
 from ...window_status import get_color
-from .pane_names import Lemon
+from .pane_lemons import Lemon
 
 
 class _TmuxText(string.Formatter):

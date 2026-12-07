@@ -15,7 +15,7 @@ from ... import brief
 from ...inbox import db, emoji, ended
 from ...log import get_logger
 
-_log = get_logger("tmux.pane_names")
+_log = get_logger("tmux.pane_lemons")
 
 TIMEOUT_SECONDS = 1.0  # every tab label waits on this read
 

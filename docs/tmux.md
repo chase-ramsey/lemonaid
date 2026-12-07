@@ -540,16 +540,16 @@ which shows `🍋 SkullHen (Opus 5.5)`. The template can use these fields:
 | `{emoji}` | `🦊` | The emoji set for it in the inbox; empty when none is |
 | `{harness}` | `claude` | `claude` or `codex` |
 
-The template is a Python format string. A field can take a format spec, such as `{slug:.15}` to cut the slug to 15 characters; how wide the tab gets is up to you. `{{` and `}}` write literal braces. tmux formats (`#{...}`) can't be used, though styles such as `#[bold]` can. A template with any other field, a control character such as a line break, or one that doesn't parse, is ignored, and any `lemonaid` command that reads the config, such as `lemonaid tmux labels`, prints a `Warning:` line on stderr saying why.
+The template is a Python format string. A field can take a format spec, such as `{slug:.15}` to cut the slug to 15 characters; how wide the tab gets is up to you. `{{` and `}}` write literal braces. tmux formats (`#{...}`) can't be used, though styles such as `#[bold]` can. A template with any other field, a control character such as a line break, or one that doesn't parse, is ignored. Any `lemonaid` command that reads the config, such as `lemonaid config show`, then prints a `Warning:` line on stderr saying why.
 
 The label client finds the lemon by the pane its hook recorded, so the label does not depend on the pane's title. A tab uses the template only when its active pane runs Claude or Codex and that session has a brief whose ID has a name. A lemon with no brief, or an older brief ID with no name, keeps its usual label, and so does a template that comes out blank, such as `{emoji}` for a lemon with no emoji. The label's color comes from a hash of the lemon's name, as a directory's does, so two lemons can share one. The model is empty until a new lemon's first reply.
 
 The label client checks the lemons when it lists the windows, and does no work in between:
 
-- **A label gains its lemon** the first time, after the brief is attached, that you switch windows or sessions, a window's active pane changes, or any pane's title, path or command changes. A lemon's next prompt is one such change when lemonaid's new session title changes its pane title. Until then a new lemon reads `claude`. Its model shows the same way, after its first reply.
+- **A label gains its lemon** after the brief is attached, at the first switch of window, session or a window's active pane, or change to the title, path or command of a window's active pane. A lemon's next prompt is one such change when lemonaid's new session title changes its pane title. Until then a new lemon reads `claude`. Its model shows the same way, after its first reply.
 - **A label loses its lemon** the same way after the brief is detached. When the harness exits, the label goes back within about a second.
 - **A crashed lemon resumed in the same pane** reads `claude` until the first listing after its next prompt.
-- **Setting a template** shows at the next change to any pane, such as a `cd` or a command starting or ending. A window switch alone does not show it, because the label client reads the config only when it lists the windows. Changing or removing a template shows at the next pane change or window switch. Restarting the scout host applies any of these at once.
+- **Setting a template** shows at the next change to a window's active pane, such as a `cd` or a command starting or ending. A window switch alone does not show it, because the label client reads the config only when it lists the windows. Changing or removing a template shows at the next such change or window switch. Restarting the scout host applies any of these at once.
 
 opencode lemons keep their `opencode` label, because their hook records no tmux pane. The `lemonaid-tmux-window-status` command run through `#()` never shows lemon labels.
 

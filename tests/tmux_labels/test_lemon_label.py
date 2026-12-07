@@ -4,7 +4,7 @@ import pytest
 
 from lemonaid.config import LEMON_LABEL_FIELDS
 from lemonaid.front_end.tmux import lemon_label
-from lemonaid.front_end.tmux.pane_names import Lemon
+from lemonaid.front_end.tmux.pane_lemons import Lemon
 from lemonaid.window_status import get_color
 
 _LEMON = Lemon("HandySpell", "wordybin-tab-labels", "claude-opus-5-5", "🦊")

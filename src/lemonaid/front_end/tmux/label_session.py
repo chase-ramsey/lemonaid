@@ -15,17 +15,16 @@ import typing as ty
 from ...config import TmuxWindowConfig, load_config
 from ...log import get_logger
 from ...watch import waiter_lock
-from . import lemon_label, pane_names, pane_state, window_labels
+from . import lemon_label, pane_lemons, pane_state, window_labels
 
 _log = get_logger("tmux.label_session")
 
 Listing = ty.Literal["windows", "panes"]
-Labelled = dict[str, tuple[window_labels.Window, pane_names.Lemon | None]]  # by window ID
+Labelled = dict[str, tuple[window_labels.Window, pane_lemons.Lemon | None]]  # by window ID
 
 # Nothing about a pane changes when a brief is attached to its lemon, so with a lemon
 # label set the windows are also listed when someone switches windows or sessions, or a
-# window's active pane changes. `pane_state.NOTIFICATIONS` also has `%layout-change`, left
-# out here because it arrives many times in a resize and never changes a name.
+# window's active pane changes.
 SWITCH_NOTIFICATIONS = (
     "%window-pane-changed ",
     "%session-window-changed ",
@@ -94,7 +93,7 @@ class Session:
         if config != self.window_config:
             self.labelled = {}  # every label may change, as when the template is edited
             self.window_config = config
-        lemons = pane_names.read() if config.lemon_label else {}
+        lemons = pane_lemons.read() if config.lemon_label else {}
         listed: Labelled = {
             w.window_id: (w, lemons.get((w.pane_id, w.server_started)))
             for w in map(window_labels.parse, lines)

@@ -3,7 +3,7 @@
 A window's label depends on its active pane's paths, command, title and pid, so the
 client lists those for every window and relabels a window when they change. With
 `[tmux-window] lemon_label` set it also depends on the lemon in that pane, which
-`pane_names` finds by the pane's ID and its server's start time.
+`pane_lemons` finds by the pane's ID and its server's start time.
 """
 
 import typing as ty
@@ -46,7 +46,7 @@ def parse(line: str) -> Window | None:
 def labels(
     window: Window,
     named_processes: abc.Collection[str],
-    lemon_label: abc.Callable[[str], str | None] | None = None,
+    labeller: abc.Callable[[str], str | None] | None = None,
 ) -> tuple[str, str]:
     """The label for a window that isn't current, and for one that is."""
 
@@ -58,7 +58,7 @@ def labels(
             active,
             window.pane_pid or None,
             named_processes=named_processes,
-            lemon_label=lemon_label,
+            labeller=labeller,
         )
 
     return label(False), label(True)
