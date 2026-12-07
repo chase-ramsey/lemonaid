@@ -37,7 +37,7 @@ import os
 import re
 import subprocess
 import sys
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 from urllib.parse import unquote
 
 from . import palette
@@ -125,14 +125,17 @@ def _normalize_claude(process: str) -> str:
     return "claude" if process == "claude.exe" or _VERSION_RE.match(process) else process
 
 
-def _lemon_label(lemon_name: str | None, process: str | None) -> str | None:
-    """*lemon_name* as a whole tab label, when *process* is a harness that records its pane.
+def _lemon_label(
+    lemon_label: Callable[[str], str | None] | None, process: str | None
+) -> str | None:
+    """The whole tab label *lemon_label* gives for *process*, when that is a harness that
+    records its pane.
 
-    A lemon that crashed can keep its inbox row while its pane shows a shell, so the
-    name is used only while its harness runs.
+    A lemon that crashed can keep its inbox row while its pane shows a shell, so its
+    label is used only while its harness runs.
     """
-    if lemon_name and process in _PANE_RECORDING_HARNESSES:
-        return f"#[fg={get_color(lemon_name)}]{lemon_name}#[fg=default]"
+    if lemon_label and process in _PANE_RECORDING_HARNESSES:
+        return lemon_label(process)
     return None
 
 
@@ -285,10 +288,11 @@ def format_window(
     active: bool = False,
     pane_pid: str | None = None,
     named_processes: Collection[str] = (),
-    lemon_name: str | None = None,
+    lemon_label: Callable[[str], str | None] | None = None,
 ) -> str:
-    """A window's tab label. *lemon_name*, the name of the lemon in its active pane, is
-    the whole label when the pane runs Claude or Codex."""
+    """A window's tab label. When the active pane runs Claude or Codex, *lemon_label*, given
+    that harness's name, can supply the whole label; when it gives None, or there is none,
+    the label is the usual one."""
     named_processes = frozenset(named_processes)
     path = _plain_path(path)
 
@@ -310,7 +314,7 @@ def format_window(
         if detected:
             process = detected
 
-    if named := _lemon_label(lemon_name, process):
+    if named := _lemon_label(lemon_label, process):
         return named
 
     # Standalone apps: show ONLY the process name, no directory
@@ -328,7 +332,7 @@ def format_window(
         app_name = extract_app_from_title(title, path, named_processes)
         if app_name:
             process = app_name
-            if named := _lemon_label(lemon_name, process):
+            if named := _lemon_label(lemon_label, process):
                 return named
             if process in STANDALONE_PROCESSES or process in named_processes:
                 color = _get_process_color(process, active)

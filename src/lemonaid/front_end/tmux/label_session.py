@@ -1,12 +1,13 @@
 """One label client's control connection: commands in, each answered in order.
 
 It lists two things, each again whenever tmux reports it may have changed, with at most
-one listing of each in flight: every window's label inputs, to relabel those whose inputs
-or lemon's name changed, and every client and pane, to keep as `pane_state` for readers
+one listing of each in flight: every window's label inputs, to relabel those whose inputs,
+lemon or `lemon_label` template changed, and every client and pane, to keep as `pane_state` for readers
 that would otherwise run `tmux` themselves.
 """
 
 import collections
+import functools
 import subprocess
 import threading
 import typing as ty
@@ -14,15 +15,16 @@ import typing as ty
 from ...config import load_config
 from ...log import get_logger
 from ...watch import waiter_lock
-from . import pane_names, pane_state, window_labels
+from . import lemon_label, pane_names, pane_state, window_labels
 
 _log = get_logger("tmux.label_session")
 
 Listing = ty.Literal["windows", "panes"]
-Labelled = dict[str, tuple[window_labels.Window, str | None]]  # by window ID: label inputs and name
+# By window ID: its label inputs, its lemon, and the `lemon_label` template.
+Labelled = dict[str, tuple[window_labels.Window, pane_names.Lemon | None, str]]
 
-# Nothing about a pane changes when a brief is attached to its lemon, so with lemon names
-# shown the windows are also listed when someone switches windows or sessions, or a
+# Nothing about a pane changes when a brief is attached to its lemon, so with a lemon
+# label set the windows are also listed when someone switches windows or sessions, or a
 # window's active pane changes. `pane_state.NOTIFICATIONS` also has `%layout-change`, left
 # out here because it arrives many times in a resize and never changes a name.
 SWITCH_NOTIFICATIONS = (
@@ -32,7 +34,7 @@ SWITCH_NOTIFICATIONS = (
 )
 
 
-def listings_for(line: str, keeps_panes: bool, lemon_names: bool) -> set[Listing]:
+def listings_for(line: str, keeps_panes: bool, labels_lemons: bool) -> set[Listing]:
     """The listings a *line* of tmux's control output calls for."""
     if line.startswith(f"%subscription-changed {window_labels.SUBSCRIPTION} "):
         return {"windows"}
@@ -42,13 +44,14 @@ def listings_for(line: str, keeps_panes: bool, lemon_names: bool) -> set[Listing
         (f"%subscription-changed {pane_state.SUBSCRIPTION} ", *pane_state.NOTIFICATIONS)
     ):
         listings.add("panes")
-    if lemon_names and line.startswith(SWITCH_NOTIFICATIONS):
+    if labels_lemons and line.startswith(SWITCH_NOTIFICATIONS):
         listings.add("windows")
     return listings
 
 
 def stale(labelled: Labelled, listed: Labelled) -> list[str]:
-    """The windows in *listed* whose label inputs or name differ from when they were *labelled*."""
+    """The windows in *listed* whose label inputs, lemon or template differ from when they
+    were *labelled*."""
     return [window_id for window_id, now in listed.items() if labelled.get(window_id) != now]
 
 
@@ -59,7 +62,7 @@ class Session:
         self.awaiting: collections.deque[str] = collections.deque()  # each sent command's kind
         self.sending = threading.Lock()  # the stopping thread sends too
         self.labelled: Labelled = {}
-        self.lemon_names = False  # the option, as the last relabel read it
+        self.lemon_label = ""  # the template, as the last relabel read it
         self.listing: set[Listing] = set()
         self.changed_while_listing: set[Listing] = set()
         self.clients: list[str] = []
@@ -90,17 +93,18 @@ class Session:
 
     def relabel(self, lines: list[str]) -> None:
         config = load_config().tmux_window
-        self.lemon_names = config.lemon_names
-        names = pane_names.read() if self.lemon_names else {}
+        self.lemon_label = template = config.lemon_label
+        lemons = pane_names.read() if template else {}
         listed: Labelled = {
-            w.window_id: (w, names.get((w.pane_id, w.server_started)))
+            w.window_id: (w, lemons.get((w.pane_id, w.server_started)), template)
             for w in map(window_labels.parse, lines)
             if w
         }
         commands: list[str] = []
         for window_id in stale(self.labelled, listed):
-            window, name = listed[window_id]
-            labels = window_labels.labels(window, config.named_processes, name)
+            window, lemon, _ = listed[window_id]
+            labeller = functools.partial(lemon_label.label, template, lemon) if lemon else None
+            labels = window_labels.labels(window, config.named_processes, labeller)
             commands.extend(window_labels.set_commands(window_id, *labels))
         self.labelled = listed
         for command in commands:

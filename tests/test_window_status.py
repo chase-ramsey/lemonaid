@@ -191,36 +191,46 @@ def test_claude_exe_reads_as_claude_in_claudes_color():
     assert window_status.format_process("2.1.12", False) == f"#[fg={green}]claude#[fg=default]"
 
 
-def test_a_lemons_name_is_the_whole_label_of_a_claude_or_codex_window():
-    color = window_status.get_color("CoverFun")
+def _lemon_label(harness: str) -> str:
+    """A stand-in for a lemon's rendered label, showing the harness it was given."""
+    return f"lemon on {harness}"
 
-    for process in ("claude", "claude.exe", "2.1.12", "codex"):
+
+def test_a_lemons_label_is_the_whole_label_of_a_claude_or_codex_window():
+    for process, harness in (
+        ("claude", "claude"),
+        ("claude.exe", "claude"),
+        ("2.1.12", "claude"),
+        ("codex", "codex"),
+    ):
         for active in (False, True):
-            assert window_status.format_window(
-                "/work/repo", process, active=active, lemon_name="CoverFun"
-            ) == (f"#[fg={color}]CoverFun#[fg=default]")
+            assert (
+                window_status.format_window(
+                    "/work/repo", process, active=active, lemon_label=_lemon_label
+                )
+                == f"lemon on {harness}"
+            )
 
 
-def test_a_lemons_name_is_the_label_when_only_the_title_names_the_harness():
-    color = window_status.get_color("CoverFun")
-
-    assert window_status.format_window("/work/repo", "node", "codex", lemon_name="CoverFun") == (
-        f"#[fg={color}]CoverFun#[fg=default]"
+def test_a_lemons_label_is_used_when_only_the_title_names_the_harness():
+    assert window_status.format_window("/work/repo", "node", "codex", lemon_label=_lemon_label) == (
+        "lemon on codex"
     )
     assert window_status.format_window(
-        "/work/repo", "node", "serve", lemon_name="CoverFun"
+        "/work/repo", "node", "serve", lemon_label=_lemon_label
     ) == window_status.format_window("/work/repo", "node", "serve")
 
 
-def test_a_lemons_name_is_not_shown_once_its_pane_runs_something_else():
+def test_a_lemons_label_is_not_used_once_its_pane_runs_something_else():
     for process in ("zsh", "vim", "opencode", "sleep", None):
         assert window_status.format_window(
-            "/work/repo", process, lemon_name="CoverFun"
+            "/work/repo", process, lemon_label=_lemon_label
         ) == window_status.format_window("/work/repo", process)
 
 
-def test_no_name_leaves_a_claude_label_as_it_was():
-    assert window_status.format_window(
-        "/work/repo", "claude", lemon_name=None
-    ) == window_status.format_window("/work/repo", "claude")
-    assert "codex" in window_status.format_window("/work/repo", "codex", lemon_name="")
+def test_no_lemon_label_leaves_a_claude_label_as_it_was():
+    usual = window_status.format_window("/work/repo", "claude")
+
+    assert window_status.format_window("/work/repo", "claude", lemon_label=None) == usual
+    assert window_status.format_window("/work/repo", "claude", lemon_label=lambda _: None) == usual
+    assert "codex" in window_status.format_window("/work/repo", "codex", lemon_label=lambda _: None)

@@ -23,10 +23,10 @@ def test_a_line_that_is_not_a_window_is_skipped():
     assert window_labels.parse("") is None
 
 
-def test_a_lemons_name_is_the_label_of_its_window():
+def test_a_lemons_label_is_the_label_of_its_window():
     window = window_labels.Window("@4", "", "/work", "claude.exe", "", "%407", "1794836709", "")
 
-    inactive, active = window_labels.labels(window, (), "CoverFun")
+    inactive, active = window_labels.labels(window, (), lambda harness: f"CoverFun on {harness}")
 
-    assert "CoverFun" in inactive and "CoverFun" in active and "work" not in inactive
+    assert inactive == active == "CoverFun on claude"
     assert "CoverFun" not in window_labels.labels(window, ())[0]
