@@ -149,10 +149,15 @@ def test_escape_dismisses_with_none_and_keeps_whether_inactive_are_shown():
     assert shown is True
 
 
-def test_the_dialog_fits_a_pane_narrower_than_it():
+def test_the_dialog_keeps_the_pickers_look_and_fits_a_pane_narrower_than_it():
     async def steps(screen, pilot):
-        return screen.query_one(Vertical).outer_size.width
+        box = screen.query_one(Vertical)
+        title = screen.query("Label").first()
+        return box.outer_size.width, box.styles.padding.left, title.size.height
 
-    *_, width = _run(steps, size=(45, 40))
+    *_, (width, padding, title_lines) = _run(
+        steps, drawn=("Relay",), inactive=("metrics",), size=(45, 40)
+    )
 
-    assert width <= 45
+    assert (width, padding) == (45, 2)
+    assert title_lines == 1  # "Add lemon to a group" fits, so no clipped title either
