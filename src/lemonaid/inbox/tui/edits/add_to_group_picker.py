@@ -72,16 +72,6 @@ class AddToGroupScreen(group_picker.GroupPickerScreen):
     """
 
     SCOPED_CSS = False  # scoped to this class, the group picker's rules would match nothing
-    # a screen's CSS replaces its parent's, so this repeats the picker's rules; the
-    # scratch pane is narrower than the picker's 60 columns
-    CSS = (
-        group_picker.GroupPickerScreen.CSS
-        + """
-    AddToGroupScreen > Vertical {
-        max-width: 100%;
-    }
-    """
-    )
     BINDINGS = [Binding("tab", "toggle_inactive", "Show or hide inactive groups", priority=True)]
 
     def __init__(
