@@ -147,6 +147,7 @@ def _option(line: Line) -> Option:
         case Kind.DIVIDER:
             return Option(Text("── inactive ──", style="dim"), id=_DIVIDER, disabled=True)
         case Kind.NEW:
+            # the id the parent's `_pick` takes for "use the typed name"
             return Option(f"New group: {line.name}", id=group_picker._NEW)
 
 
