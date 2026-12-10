@@ -3,6 +3,7 @@
 import asyncio
 
 from textual.app import App
+from textual.containers import Vertical
 from textual.widgets import Label, OptionList
 
 from lemonaid.inbox.tui.edits import group_picker
@@ -10,14 +11,16 @@ from lemonaid.inbox.tui.edits import group_picker
 _UNSET = object()
 
 
-def _run(steps, drawn=("Relay", "Review"), inactive=("metrics", "explore"), show=False):
+def _run(
+    steps, drawn=("Relay", "Review"), inactive=("metrics", "explore"), show=False, size=(100, 40)
+):
     """Run *steps* on the screen; returns (what it dismissed with, its show_inactive, steps' result)."""
 
     async def go():
         dismissed: list[object] = [_UNSET]
         screen = group_picker.AddToGroupScreen("Add lemon to a group", drawn, inactive, show)
         app = App()
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with app.run_test(size=size) as pilot:
             app.push_screen(screen, lambda result: dismissed.__setitem__(0, result))
             await pilot.pause()
             seen = await steps(screen, pilot)
@@ -144,3 +147,12 @@ def test_escape_dismisses_with_none_and_keeps_whether_inactive_are_shown():
 
     assert picked is None
     assert shown is True
+
+
+def test_the_dialog_fits_a_pane_narrower_than_it():
+    async def steps(screen, pilot):
+        return screen.query_one(Vertical).outer_size.width
+
+    *_, width = _run(steps, size=(45, 40))
+
+    assert width <= 45
