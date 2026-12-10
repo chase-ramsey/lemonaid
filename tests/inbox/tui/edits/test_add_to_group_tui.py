@@ -1,4 +1,4 @@
-"""`+` in `lma` lists the groups the inbox draws, and Tab, remembered until `lma` exits, the rest."""
+"""`+` in `lma` lists the groups the inbox draws; Tab lists the rest, and `lma` remembers it until it exits."""
 
 import pytest
 from textual.widgets import DataTable, OptionList
@@ -37,7 +37,7 @@ def _header_keys(app) -> list[str]:
 
 
 @pytest.mark.usefixtures("inbox")
-def test_plus_lists_drawn_groups_and_remembers_tab_until_a_pick():
+def test_plus_lists_drawn_groups_and_remembers_tab_across_openings():
     async def steps(app, pilot):
         await pilot.pause()
         app.query_one("#main_table", DataTable).move_cursor(row=channels(app).index("claude:me"))

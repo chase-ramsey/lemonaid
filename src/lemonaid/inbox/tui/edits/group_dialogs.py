@@ -106,13 +106,15 @@ def group_add(inbox: InboxList, notification: db.Notification, lemon_id: str) ->
     """Put the lemon in a group picked from a list, or a new one."""
     name = notification.name or notification.channel
     frame = inbox.last_frame
-    drawn = (
-        sections.drawn_names(frame.active.rows, frame.active.memberships) if frame else frozenset()
+    names_drawn = (
+        sections.group_names_of(frame.active.rows, frame.active.memberships)
+        if frame
+        else frozenset()
     )
     with db.connect(timeout=db.UI_TIMEOUT_SECONDS) as conn:
-        active, inactive = group_picker.split(groups.store.all_groups(conn), drawn, lemon_id)
+        drawn, inactive = group_picker.split(groups.store.all_groups(conn), names_drawn, lemon_id)
     screen = group_picker.AddToGroupScreen(
-        f"Add {name} to a group", active, inactive, inbox.show_inactive_groups
+        f"Add {name} to a group", drawn, inactive, inbox.show_inactive_groups
     )
 
     def picked(group_name: str | None) -> None:

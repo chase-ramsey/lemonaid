@@ -140,17 +140,17 @@ class GroupPickerScreen(ModalScreen[str | None]):
 def split(
     all_groups: abc.Sequence[groups.store.Group], drawn: abc.Container[str], lemon_id: str
 ) -> tuple[list[str], list[str]]:
-    """The names of the groups *lemon_id* could join: (active, inactive), each in *all_groups*' order.
+    """The names of the groups `+` lists for *lemon_id*: (drawn, inactive), in *all_groups*' order.
 
-    A group with members that the lemon isn't in is a candidate; it is active when its
-    name is in *drawn*, the groups the inbox draws (see `sections.drawn_names`).
+    `+` lists each group with members that the lemon isn't in. *drawn* names the groups
+    the inbox draws outside a search (see `sections.group_names_of`); the rest are inactive.
     """
-    candidates = [g.name for g in all_groups if g.members and lemon_id not in g.members]
-    return [n for n in candidates if n in drawn], [n for n in candidates if n not in drawn]
+    listed = [g.name for g in all_groups if g.members and lemon_id not in g.members]
+    return [n for n in listed if n in drawn], [n for n in listed if n not in drawn]
 
 
 class Kind(enum.StrEnum):
-    ACTIVE = "active"
+    DRAWN = "drawn"
     INACTIVE = "inactive"
     DIVIDER = "divider"
     NEW = "new"
@@ -163,25 +163,25 @@ class Line:
 
 
 def lines(
-    active: abc.Sequence[str], inactive: abc.Sequence[str], typed: str, show_inactive: bool
+    drawn: abc.Sequence[str], inactive: abc.Sequence[str], typed: str, show_inactive: bool
 ) -> list[Line]:
-    """The `+` picker's lines: active groups matching *typed*, then inactive ones, then a new one.
+    """The `+` picker's lines: drawn groups matching *typed*, then inactive ones, then a new one.
 
-    Inactive groups are listed when *show_inactive* is on, under a divider, or when text
-    is typed. A new group is offered only for typed text that no candidate is called exactly.
+    Inactive groups are listed when typed text matches them, or with *show_inactive*, under
+    a divider. A new group is offered only for typed text that no listed group is called exactly.
     """
     wanted = typed.strip()
 
     def matching(names: abc.Sequence[str]) -> list[str]:
         return [name for name in names if wanted.casefold() in name.casefold()]
 
-    found = [Line(Kind.ACTIVE, name) for name in matching(active)]
+    found = [Line(Kind.DRAWN, name) for name in matching(drawn)]
     if show_inactive or wanted:
         others = [Line(Kind.INACTIVE, name) for name in matching(inactive)]
         if show_inactive and others:
             found.append(Line(Kind.DIVIDER))
         found += others
-    if wanted and wanted not in active and wanted not in inactive:
+    if wanted and wanted not in drawn and wanted not in inactive:
         found.append(Line(Kind.NEW, wanted))
     return found
 
@@ -194,17 +194,17 @@ class AddToGroupScreen(GroupPickerScreen):
     """
 
     SCOPED_CSS = False  # scoped to this class, the group picker's rules would match nothing
-    BINDINGS = [Binding("tab", "toggle_inactive", "Show inactive groups", priority=True)]
+    BINDINGS = [Binding("tab", "toggle_inactive", "Show or hide inactive groups", priority=True)]
 
     def __init__(
         self,
         title: str,
-        active: abc.Sequence[str],
+        drawn: abc.Sequence[str],
         inactive: abc.Sequence[str],
         show_inactive: bool,
     ) -> None:
         super().__init__(title, ())
-        self._active = tuple(active)
+        self._drawn = tuple(drawn)
         self._inactive = tuple(inactive)
         self.show_inactive = show_inactive
 
@@ -222,7 +222,7 @@ class AddToGroupScreen(GroupPickerScreen):
         options.add_options(
             [
                 _option(line)
-                for line in lines(self._active, self._inactive, typed, self.show_inactive)
+                for line in lines(self._drawn, self._inactive, typed, self.show_inactive)
             ]
         )
         pickable = _enabled(options)
@@ -252,7 +252,7 @@ class AddToGroupScreen(GroupPickerScreen):
 
 def _option(line: Line) -> Option:
     match line.kind:
-        case Kind.ACTIVE:
+        case Kind.DRAWN:
             return Option(line.name, id=line.name)
         case Kind.INACTIVE:
             return Option(Text(f"{line.name} (inactive)", style="dim"), id=line.name)

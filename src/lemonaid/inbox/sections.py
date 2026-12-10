@@ -90,7 +90,7 @@ def beside_their_lemons(
     return result
 
 
-def drawn_names(
+def group_names_of(
     rows: abc.Iterable[db.Notification], memberships: abc.Mapping[str, abc.Collection[str]]
 ) -> frozenset[str]:
     """The names of the groups some row belongs to, by its channel in *memberships*.
@@ -230,7 +230,7 @@ def layout(
             for n in grouped[group.name]
         )
 
-    with_a_lemon = drawn_names([*every, *current], memberships)
+    with_a_lemon = group_names_of([*every, *current], memberships)
 
     def is_drawn(group: groups.store.Group) -> bool:
         if not empty_groups:

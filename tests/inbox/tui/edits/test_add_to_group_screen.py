@@ -10,12 +10,12 @@ from lemonaid.inbox.tui.edits import group_picker
 _UNSET = object()
 
 
-def _run(steps, active=("Relay", "Review"), inactive=("metrics", "explore"), show=False):
+def _run(steps, drawn=("Relay", "Review"), inactive=("metrics", "explore"), show=False):
     """Run *steps* on the screen; returns (what it dismissed with, its show_inactive, steps' result)."""
 
     async def go():
         dismissed: list[object] = [_UNSET]
-        screen = group_picker.AddToGroupScreen("Add lemon to a group", active, inactive, show)
+        screen = group_picker.AddToGroupScreen("Add lemon to a group", drawn, inactive, show)
         app = App()
         async with app.run_test(size=(100, 40)) as pilot:
             app.push_screen(screen, lambda result: dismissed.__setitem__(0, result))
@@ -92,7 +92,7 @@ def test_tab_keeps_the_typed_text():
     assert listed == ["Relay", "Review", "── inactive ──", "explore (inactive)", "New group: re"]
 
 
-def test_enter_on_an_inactive_line_takes_its_name_and_keeps_the_section_on():
+def test_enter_on_an_inactive_line_takes_its_name_and_keeps_inactive_shown():
     async def steps(screen, pilot):
         await pilot.press("tab", "down", "down", "enter")
 
@@ -117,11 +117,11 @@ def test_up_and_down_step_over_the_divider():
     assert seen == [1, 3, 1, 0, 4]
 
 
-def test_with_no_active_groups_enter_takes_the_first_inactive_one():
+def test_with_no_drawn_groups_enter_takes_the_first_inactive_one():
     async def steps(screen, pilot):
         await pilot.press("enter")
 
-    picked, *_ = _run(steps, active=(), show=True)
+    picked, *_ = _run(steps, drawn=(), show=True)
 
     assert picked == "metrics"
 
@@ -136,7 +136,7 @@ def test_typing_an_inactive_groups_name_picks_it():
     assert shown is False
 
 
-def test_escape_dismisses_with_none_and_keeps_the_section_state():
+def test_escape_dismisses_with_none_and_keeps_whether_inactive_are_shown():
     async def steps(screen, pilot):
         await pilot.press("tab", "escape")
 

@@ -367,7 +367,7 @@ def test_drawn_names_are_the_groups_a_current_row_belongs_to():
     briefed, stray, loose = _n(1, "briefed"), _n(2, "claude:stray"), _n(3, "loose")
     memberships = {"briefed": ("A",), "claude:stray": ("B",), "gone": ("C",)}
 
-    assert sections.drawn_names([briefed, stray, loose], memberships) == {"A", "B"}
+    assert sections.group_names_of([briefed, stray, loose], memberships) == {"A", "B"}
 
 
 def test_drawn_names_match_the_groups_layout_draws_outside_a_search():
@@ -378,4 +378,4 @@ def test_drawn_names_match_the_groups_layout_draws_outside_a_search():
     entries, _ = sections.layout(rows[:1], [], set(), memberships, all_groups, {}, current=rows)
 
     drawn = {e.group.name for e in entries if isinstance(e, sections.Header)}
-    assert drawn == sections.drawn_names(rows, memberships) == {"A", "B"}
+    assert drawn == sections.group_names_of(rows, memberships) == {"A", "B"}
