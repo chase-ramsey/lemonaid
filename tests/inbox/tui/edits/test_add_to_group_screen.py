@@ -6,26 +6,27 @@ from textual.app import App
 from textual.containers import Vertical
 from textual.widgets import Label, OptionList
 
-from lemonaid.inbox.tui.edits import group_picker
-
-_UNSET = object()
+from lemonaid.inbox.tui.edits import add_to_group_picker
 
 
 def _run(
     steps, drawn=("Relay", "Review"), inactive=("metrics", "explore"), show=False, size=(100, 40)
 ):
-    """Run *steps* on the screen; returns (what it dismissed with, its show_inactive, steps' result)."""
+    """Run *steps* on the screen; returns (what it dismissed with, its show_inactive, steps' result).
+
+    What it dismissed with is a list: empty when it didn't close.
+    """
 
     async def go():
-        dismissed: list[object] = [_UNSET]
-        screen = group_picker.AddToGroupScreen("Add lemon to a group", drawn, inactive, show)
+        chosen: list[str | None] = []
+        screen = add_to_group_picker.AddToGroupScreen("Add lemon to a group", drawn, inactive, show)
         app = App()
         async with app.run_test(size=size) as pilot:
-            app.push_screen(screen, lambda result: dismissed.__setitem__(0, result))
+            app.push_screen(screen, chosen.append)
             await pilot.pause()
             seen = await steps(screen, pilot)
             await pilot.pause()
-        return dismissed[0], screen.show_inactive, seen
+        return chosen, screen.show_inactive, seen
 
     return asyncio.run(go())
 
@@ -101,7 +102,7 @@ def test_enter_on_an_inactive_line_takes_its_name_and_keeps_inactive_shown():
 
     picked, shown, _ = _run(steps)
 
-    assert picked == "metrics"
+    assert picked == ["metrics"]
     assert shown is True
 
 
@@ -126,7 +127,7 @@ def test_with_no_drawn_groups_enter_takes_the_first_inactive_one():
 
     picked, *_ = _run(steps, drawn=(), show=True)
 
-    assert picked == "metrics"
+    assert picked == ["metrics"]
 
 
 def test_typing_an_inactive_groups_name_picks_it():
@@ -135,7 +136,7 @@ def test_typing_an_inactive_groups_name_picks_it():
 
     picked, shown, _ = _run(steps)
 
-    assert picked == "explore"
+    assert picked == ["explore"]
     assert shown is False
 
 
@@ -145,7 +146,7 @@ def test_escape_dismisses_with_none_and_keeps_whether_inactive_are_shown():
 
     picked, shown, _ = _run(steps)
 
-    assert picked is None
+    assert picked == [None]
     assert shown is True
 
 

@@ -370,7 +370,7 @@ def test_group_names_of_is_every_group_a_row_belongs_to():
     assert sections.group_names_of([briefed, stray, loose], memberships) == {"A", "B"}
 
 
-def test_group_names_of_match_the_groups_layout_draws_outside_a_search():
+def test_group_names_of_matches_the_groups_layout_draws_outside_a_search():
     rows = [_n(1, "a"), _n(2, "b")]
     memberships = {"a": ("A",), "b": ("B",), "gone": ("C",)}
     all_groups = [_group(1, "A"), _group(2, "B"), _group(3, "C")]

@@ -7,7 +7,7 @@ from ... import db, sections, undo
 from .. import utils
 from ..live.inbox_list import InboxList
 from ..tables import row_keys
-from . import group_picker
+from . import add_to_group_picker
 from .screens import RenameScreen
 
 
@@ -112,8 +112,10 @@ def group_add(inbox: InboxList, notification: db.Notification, lemon_id: str) ->
         else frozenset()
     )
     with db.connect(timeout=db.UI_TIMEOUT_SECONDS) as conn:
-        drawn, inactive = group_picker.split(groups.store.all_groups(conn), names_drawn, lemon_id)
-    screen = group_picker.AddToGroupScreen(
+        drawn, inactive = add_to_group_picker.split(
+            groups.store.all_groups(conn), names_drawn, lemon_id
+        )
+    screen = add_to_group_picker.AddToGroupScreen(
         f"Add {name} to a group", drawn, inactive, inbox.show_inactive_groups
     )
 
