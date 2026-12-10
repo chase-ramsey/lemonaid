@@ -1,4 +1,4 @@
-"""What the `+` picker lists: active groups, and inactive ones when typed for or shown with Tab."""
+"""What the `+` picker lists: drawn groups, and inactive ones when typed for or shown with Tab."""
 
 import pytest
 
