@@ -178,7 +178,8 @@ def lines(
     found = [Line(Kind.ACTIVE, name) for name in matching(active)]
     if show_inactive or wanted:
         others = [Line(Kind.INACTIVE, name) for name in matching(inactive)]
-        found += [Line(Kind.DIVIDER)] if show_inactive and others else []
+        if show_inactive and others:
+            found.append(Line(Kind.DIVIDER))
         found += others
     if wanted and wanted not in active and wanted not in inactive:
         found.append(Line(Kind.NEW, wanted))
@@ -226,6 +227,9 @@ class AddToGroupScreen(GroupPickerScreen):
         )
         pickable = _enabled(options)
         options.highlighted = pickable[0] if pickable else None
+
+    def on_mount(self) -> None:
+        super().on_mount()
         self.query_one(".hint", Label).update(self._hint())
 
     def action_toggle_inactive(self) -> None:
@@ -234,6 +238,7 @@ class AddToGroupScreen(GroupPickerScreen):
 
         self.show_inactive = not self.show_inactive
         self._show(self.query_one("#group-name", Input).value)
+        self.query_one(".hint", Label).update(self._hint())
 
     def action_step(self, step: int) -> None:
         options = self.query_one("#group-options", OptionList)

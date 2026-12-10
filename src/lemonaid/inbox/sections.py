@@ -95,8 +95,7 @@ def drawn_names(
 ) -> frozenset[str]:
     """The names of the groups some row belongs to, by its channel in *memberships*.
 
-    Given the inbox's current rows, these are the groups `layout`'s `is_drawn` draws
-    outside a search.
+    Given the inbox's current rows, these are the groups `layout` draws outside a search.
     """
     return frozenset(name for n in rows for name in memberships.get(n.channel, ()))
 
@@ -231,14 +230,13 @@ def layout(
             for n in grouped[group.name]
         )
 
+    with_a_lemon = drawn_names([*every, *current], memberships)
+
     def is_drawn(group: groups.store.Group) -> bool:
-        """Outside a search, whether a row or *current* member is in it: see `drawn_names`."""
         if not empty_groups:
             return shows_a_row(group)
 
-        return bool(grouped[group.name]) or any(
-            group.name in memberships.get(n.channel, ()) for n in current
-        )
+        return group.name in with_a_lemon
 
     outside = [n for n in (every if fold_open else shown) if n.channel not in in_a_group]
     pins = {n.channel for n in outside if n.channel in pinned}
