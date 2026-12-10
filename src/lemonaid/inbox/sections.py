@@ -90,6 +90,17 @@ def beside_their_lemons(
     return result
 
 
+def drawn_names(
+    rows: abc.Iterable[db.Notification], memberships: abc.Mapping[str, abc.Collection[str]]
+) -> frozenset[str]:
+    """The names of the groups some row belongs to, by its channel in *memberships*.
+
+    Given the inbox's current rows, these are the groups `layout`'s `is_drawn` draws
+    outside a search.
+    """
+    return frozenset(name for n in rows for name in memberships.get(n.channel, ()))
+
+
 def layout(
     shown: abc.Sequence[db.Notification],
     folded: abc.Sequence[db.Notification],
@@ -221,6 +232,7 @@ def layout(
         )
 
     def is_drawn(group: groups.store.Group) -> bool:
+        """Outside a search, whether a row or *current* member is in it: see `drawn_names`."""
         if not empty_groups:
             return shows_a_row(group)
 
