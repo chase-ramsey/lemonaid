@@ -6,8 +6,8 @@ WALL, AWAKE = 1_765_000_000.0, 5_000.0
 HOUR = 3600.0
 
 
-def _begin(debounce: float = 600) -> dict:
-    outage, due = github_failures._assess({"id": "a"}, WALL, AWAKE, debounce)
+def _begin() -> dict:
+    outage, due = github_failures._assess({"id": "a"}, WALL, AWAKE, 600)
     assert not due
     return outage
 

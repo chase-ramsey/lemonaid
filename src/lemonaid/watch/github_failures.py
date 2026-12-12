@@ -82,7 +82,7 @@ def _load(path: Path) -> dict:
 
 def _timed(saved: dict, wall: float, awake: float) -> bool:
     """Whether `saved` began in this boot and the computer has not slept since."""
-    if "since" not in saved or "awake_since" not in saved:
+    if "awake_since" not in saved:
         return False
     awake_for = awake - float(saved["awake_since"])
     slept = wall - float(saved["since"]) - awake_for
