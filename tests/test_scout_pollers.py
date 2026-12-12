@@ -3,6 +3,8 @@ import os
 import threading
 import time
 
+import pytest
+
 from lemonaid import pr_states
 from lemonaid.watch import (
     cursors,
@@ -102,7 +104,9 @@ def test_a_long_pause_is_reported_at_the_debounce_not_after_it(tmp_path):
     failure = tmp_path / "failures" / "12.json"
     sent = []
 
-    assert 590 < github_failures.failed(tmp_path, failure, "o/r#12", sent.append, 60, 600) <= 600
+    assert github_failures.failed(
+        tmp_path, failure, "o/r#12", sent.append, 60, 600
+    ) == pytest.approx(600)
     assert sent == []
 
     # A debounce of 0 stands for one that has run out, so the notice is sent and the wait
