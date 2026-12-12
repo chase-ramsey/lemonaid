@@ -105,7 +105,8 @@ def test_a_long_pause_is_reported_at_the_debounce_not_after_it(tmp_path):
     assert 590 < github_failures.failed(tmp_path, failure, "o/r#12", sent.append, 60, 600) <= 600
     assert sent == []
 
-    # A debounce of 0 stands for one that has run out: the notice goes, then the pause.
+    # A debounce of 0 stands for one that has run out, so the notice is sent and the wait
+    # runs to the pause's end.
     assert 3590 < github_failures.failed(tmp_path, failure, "o/r#12", sent.append, 60, 0) <= 3600
     assert len(sent) == 1 and "quota is used up" in sent[0]
 

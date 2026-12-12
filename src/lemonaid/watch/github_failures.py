@@ -15,15 +15,15 @@ outage record holds two clock readings taken when the outage began:
 
 - `since`, the wall clock (`time.time()`), which keeps running while the computer sleeps.
   The notice names it as the time GitHub became unreachable.
-- `awake_since`, `time.monotonic()`, which every process shares and which stops while the
-  computer sleeps (on macOS and Linux).
+- `awake_since`, the monotonic clock (`time.monotonic()`), which every process shares and
+  which stops while the computer sleeps (on macOS and Linux).
 
-Without a sleep, both clocks advance by the same amount. When the wall clock has run more
-than `_SLEEP_TOLERANCE` further than the monotonic one since the outage began, the
+Without a sleep, both clocks advance by the same amount. When the wall clock has advanced
+more than `_SLEEP_TOLERANCE` seconds beyond the monotonic one since the outage began, the
 computer slept for the difference, and an outage not yet reported starts over. A
 monotonic reading below the record's means the computer restarted, which starts it over
 too. Where a platform's monotonic clock runs through sleep, the two never differ, and the
-debounce counts sleep as it used to.
+debounce counts time asleep too.
 """
 
 import json
@@ -38,12 +38,13 @@ from . import cursors, delivery, failure_state, github_api
 
 _MAX_DELAY = 600.0
 _CLAIM = 600.0  # a claim older than this is from a scout that died delivering
-# Seconds the wall clock may run ahead of the monotonic one before we call it a sleep. Far
-# more than NTP's drift (at most 0.5 ms a second) over any debounce under about 16 hours.
+# Seconds the wall clock may run ahead of the monotonic one before it counts as a sleep.
+# More than NTP's largest slew (0.5 ms a second) can move the wall clock over any debounce
+# under about 16 hours; about 100 times more over the default 10 minutes.
 _SLEEP_TOLERANCE = 30.0
 
 
-class _Clocks(ty.NamedTuple):
+class _Readings(ty.NamedTuple):
     wall: float  # time.time()
     awake: float  # time.monotonic()
 
@@ -80,7 +81,7 @@ def _load(path: Path) -> dict:
         return {}
 
 
-def _timed(saved: dict, wall: float, awake: float) -> bool:
+def _awake_throughout(saved: dict, wall: float, awake: float) -> bool:
     """Whether `saved` began in this boot and the computer has not slept since."""
     if "awake_since" not in saved:
         return False
@@ -93,10 +94,11 @@ def _assess(saved: dict, wall: float, awake: float, debounce: float) -> tuple[di
     """The outage record after a failed read at `wall` and `awake`, and whether this scout
     is the one to report it. `saved` is the record so far, or only a new `id`.
 
-    An unreported record that slept, or that this code can't time, starts over now,
-    keeping its `id` and `claimed`; a reported one is left alone until a read succeeds.
+    An unreported record from before a sleep, from an earlier boot, or from an older
+    lemonaid (no `awake_since`) starts over now, keeping its `id` and `claimed`; a reported
+    one is left alone until a read succeeds.
     """
-    if not saved.get("delivered") and not _timed(saved, wall, awake):
+    if not saved.get("delivered") and not _awake_throughout(saved, wall, awake):
         saved = {**saved, "since": wall, "awake_since": awake}
     due = (
         not saved.get("delivered")
@@ -114,12 +116,12 @@ def _report_in(outage: dict, awake: float, debounce: float) -> float | None:
     return float(outage["awake_since"]) + debounce - awake
 
 
-def _claim(path: Path, debounce: float) -> tuple[dict, bool, _Clocks]:
+def _claim(path: Path, debounce: float) -> tuple[dict, bool, _Readings]:
     """The lemon's outage, started now if none was, whether this scout is the one to
-    report it, which it then owns, and the clocks it was judged by. They are read under
-    the lock, so no scout sees a record begun after its own reading."""
+    report it, which it then owns, and the clock readings it was judged by. It reads the
+    clocks under the lock, so no scout sees a record begun after its own reading."""
     with github_api.locked(path.with_suffix(".lock")):
-        now = _Clocks(time.time(), time.monotonic())
+        now = _Readings(time.time(), time.monotonic())
         saved, due = _assess(_load(path) or {"id": uuid.uuid4().hex}, now.wall, now.awake, debounce)
         cursors.write_json(path, saved)
     return saved, due, now
