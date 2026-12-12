@@ -39,8 +39,8 @@ from . import cursors, delivery, failure_state, github_api
 _MAX_DELAY = 600.0
 _CLAIM = 600.0  # a claim older than this is from a scout that died delivering
 # Seconds the wall clock may run ahead of the monotonic one before it counts as a sleep.
-# More than NTP's largest slew (0.5 ms a second) can move the wall clock over any debounce
-# under about 16 hours; about 100 times more over the default 10 minutes.
+# NTP moves the wall clock by at most 0.5 ms a second: 0.3 s over the default 10 minutes,
+# and 30 s only after about 16 hours, so a longer debounce could restart without a sleep.
 _SLEEP_TOLERANCE = 30.0
 
 
