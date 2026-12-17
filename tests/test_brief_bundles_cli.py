@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from lemonaid.brief import bundles_cli
+from lemonaid.brief import bundles_cli, cli
 from lemonaid.config import get_config_path
 
 
@@ -21,7 +21,11 @@ def _sea(fives: int, threes: int, skipped: int = 0) -> str:
 
 
 def _listed(capsys) -> tuple[dict, str]:
-    bundles_cli.cmd(argparse.Namespace(json=True))
+    """`lemonaid brief bundles --json`, run through the brief parser."""
+    parser = argparse.ArgumentParser()
+    cli.setup_parser(parser.add_subparsers())
+    args = parser.parse_args(["brief", "bundles", "--json"])
+    args.func(args)
     captured = capsys.readouterr()
     return json.loads(captured.out), captured.err
 
