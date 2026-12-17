@@ -1,11 +1,14 @@
 """Words a lead suggests for its children's names, and the names they make.
 
+`by_length` and `wordybin_words` also serve name bundles (see `bundles`).
+
 A name is a five-letter word and a three-letter word, title-cased: `AuditInk`. The
 words need not be WordyBin's. A lead lists them, best first, on a `Name words:`
 line in its brief's header, or a caller passes them as `--name-words`.
 """
 
 import dataclasses
+import functools
 import random
 import re
 from collections import abc
@@ -40,14 +43,24 @@ def shaped(text: str) -> str:
     return name(match["five"], match["three"]) if match else ""
 
 
+def by_length(entries: abc.Iterable[str]) -> Words:
+    """*entries* as five-letter words and three-letter words, lowercased, in order and without
+    repeats; anything else is malformed, kept as written."""
+    words: list[str] = []
+    malformed: list[str] = []
+    for entry in entries:
+        (words if _WORD.fullmatch(entry) else malformed).append(entry)
+    lowered = [w.lower() for w in words]
+    return Words(
+        fives=tuple(dict.fromkeys(w for w in lowered if len(w) == 5)),
+        threes=tuple(dict.fromkeys(w for w in lowered if len(w) == 3)),
+        malformed=tuple(malformed),
+    )
+
+
 def parse(text: str) -> Words:
     """The words in *text*, separated by commas or spaces, in order and without repeats."""
-    words = list(dict.fromkeys(w.lower() for w in re.split(r"[\s,]+", text) if w))
-    return Words(
-        fives=tuple(w for w in words if _WORD.fullmatch(w) and len(w) == 5),
-        threes=tuple(w for w in words if _WORD.fullmatch(w) and len(w) == 3),
-        malformed=tuple(w for w in words if not _WORD.fullmatch(w)),
-    )
+    return by_length(dict.fromkeys(w.lower() for w in re.split(r"[\s,]+", text) if w))
 
 
 def read(text: str) -> Words | None:
@@ -79,6 +92,12 @@ def _wordybin_threes() -> list[str]:
     return [wordybin.encode(bytes([0, i]))[5:].lower() for i in range(128)]
 
 
+@functools.cache
+def wordybin_words() -> Words:
+    """WordyBin's own lists: 512 five-letter words and 128 three-letter words."""
+    return Words(tuple(_wordybin_fives()), tuple(_wordybin_threes()))
+
+
 def names(words: Words, rng: random.Random) -> abc.Iterator[str]:
     """Every name *words* make, best first; a missing length is filled from WordyBin's words.
 
@@ -88,8 +107,8 @@ def names(words: Words, rng: random.Random) -> abc.Iterator[str]:
     if not words.fives and not words.threes:
         return
 
-    fives = list(words.fives) or rng.sample(_wordybin_fives(), 512)
-    threes = list(words.threes) or rng.sample(_wordybin_threes(), 128)
+    fives = list(words.fives) or rng.sample(wordybin_words().fives, 512)
+    threes = list(words.threes) or rng.sample(wordybin_words().threes, 128)
     ranked = sorted(
         ((i, j) for i in range(len(fives)) for j in range(len(threes))),
         key=lambda ij: (ij[0] + ij[1], ij[0]),

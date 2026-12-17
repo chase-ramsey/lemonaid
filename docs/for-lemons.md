@@ -750,7 +750,7 @@ lemonaid brief attach --self <file>            # attach an existing one (relativ
 lemonaid brief attach --session work:4 <file>  # on another lemon's behalf; the window picks one of several
 lemonaid brief attach --force --self <file>    # take a brief another running session holds (refused otherwise)
 lemonaid brief id --channel <channel>          # print the stable ID stored in its brief
-lemonaid brief id --self --reroll              # new random WordyBin; the old ID keeps working (--set AuditInk picks one)
+lemonaid brief id --self --reroll              # new name, as for a new brief; the old ID keeps working (--set AuditInk picks one)
 lemonaid brief new --child --name-words audit,check,ink,web "Review it"  # name it from these words; see Names
 lemonaid brief status --self blocked            # Status: blocked  (running | blocked | merge | approve | outside | alert | done | clear)
 lemonaid brief bullet add --self "Next" "open the PR"       # under any heading; Done adds at the top
@@ -1253,7 +1253,7 @@ Use `running` when nothing waits on your user but you are minding a pipeline run
 process; name it and its tmux `session:window` under `Running`, whose first line its card shows.
 
 New briefs include a name and a readable slug, such as
-`Lemon-ID: SkullHen.billing-retries`, generated from two random bytes and
+`Lemon-ID: SkullHen.billing-retries`, generated from a name (see "Names" below) and
 the brief filename. Older briefs put the slug first
 (`billing-retries.SkullHen`) and keep it; lemonaid reads both, telling them
 apart because a slug is always lowercase letters, digits and `-`, and a name never is. The slug omits the leading date and is trimmed to about
@@ -1274,10 +1274,16 @@ under `name-words` in the lead's brief frontmatter (a list: `audit`, `check`, `i
 five-letter word and three-letter word make a name (`AuditInk`); they need not be
 WordyBin's. Pairs go in order of the sum of the words' places, and a pair an active
 lemon holds is skipped. With words of only one length, the other half is a random
-WordyBin word. When every pair is held, the name is random. The command says on
-stderr which it did. A word that is not five or three letters is an error on
+WordyBin word. When every pair is held, the name comes from the next source below,
+and the command says so on stderr. A word that is not five or three letters is an error on
 `--name-words`; on a `Name words:` line, `brief new --child` skips it and
 `brief check` reports it.
+
+Your user may select name bundles, sets of themed words, in `[name-bundles]
+choose_from` (see `docs/config.md`). A name is then drawn from them, after name words
+and before `[brief] name`, wherever a brief gets an ID, `brief id --reroll` included.
+When every name they make is held, `[brief] name` or a random WordyBin names the
+lemon, and stderr says so.
 
 A lemon idle past the window can come back to find a newer lemon holding its name.
 It keeps the name. `brief attach`, `place open --brief`, `lemon start --brief`,

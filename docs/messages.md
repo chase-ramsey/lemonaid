@@ -27,12 +27,13 @@ character, or leading dot.
 
 ## Rerolling an ID
 
-`lemonaid brief id --self --reroll` gives a lemon a new random WordyBin, keeping the slug;
+`lemonaid brief id --self --reroll` gives a lemon a new random WordyBin, or a name from
+[`[name-bundles]`](config.md#name-bundles) when bundles are selected, keeping the slug;
 `--set AuditInk` picks a name (any five-letter word then three-letter word, in any case),
 and `--reroll --name-words audit,ink,web` takes the first free pair of those words. It
 refuses an ID another lemon has, or had, and a name an active lemon holds under any slug
 (see "Names" in `docs/for-lemons.md`). With `[brief] name` set, `--reroll` asks that
-command for the new name and `--set` takes any name of letters, digits, `_` and `-`. Everything recorded against the old ID moves to the new one:
+command for the new name when name words and bundles give none, and `--set` takes any name of letters, digits, `_` and `-`. Everything recorded against the old ID moves to the new one:
 
 - the brief's `Lemon-ID:` line;
 - the mailbox folder, with its pending messages and `done/`;
@@ -45,7 +46,7 @@ is left behind. The reroll holds the lock every brief and message write takes, s
 halfway through it.
 
 A running `mailbox watch` for the old ID exits with `Lemon-ID changed to <new>; rearm the waiter`.
-The command prints the old and new signing names (the WordyBin halves); pass the old one to
+The command prints the old and new signing names (the name halves); pass the old one to
 doc waiters as `--legacy`.
 
 ```bash

@@ -20,6 +20,7 @@ from . import (
     keys,
     launch_config,
     messages_config,
+    name_bundles_config,
     palette,
     po_box_config,
     restore_config,
@@ -290,7 +291,7 @@ class BriefConfig:
     # caller's directory. Lets `brief pr add` take a number instead of a URL.
     pr_url: str = ""
     # Shell command printing a new lemon's name, the part of its Lemon-ID after
-    # the dot. Unset names it with a random two-word WordyBin.
+    # the dot. Unset names it with a random two-word WordyBin. Name words and `[name-bundles]` come first.
     name: str = ""
     # Days a lemon's brief can sit idle, with no session live, before its name
     # may go to a new lemon. 0 never frees a name.
@@ -472,6 +473,9 @@ class Config:
     web: web_config.WebConfig = field(default_factory=web_config.WebConfig)
     skill_sources: tuple[source_config.Source, ...] = ()
     rules: rules_config.RulesConfig = field(default_factory=rules_config.RulesConfig)
+    name_bundles: name_bundles_config.NameBundlesConfig = field(
+        default_factory=name_bundles_config.NameBundlesConfig
+    )
 
     def get_handler(self, channel: str) -> str | None:
         """Get the handler for a channel, using pattern matching."""
@@ -1006,6 +1010,7 @@ def _parse_config(data: dict[str, Any]) -> Config:
         codex=codex_config.parse(data.get("codex", {})),
         web=web_config.parse(data.get("web", {})),
         rules=rules_config.parse(data.get("rules", {})),
+        name_bundles=name_bundles_config.parse(data.get("name-bundles", {})),
     )
 
 

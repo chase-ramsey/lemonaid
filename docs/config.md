@@ -552,7 +552,7 @@ See [keybindings.md](keybindings.md) for the other keys and conflict warnings.
 |-----|---------|-------------|
 | `pr_state` | `""` | Shell command that prints a PR's state for `{ref}`; unset shows PR numbers without a state. |
 | `pr_url` | `""` | Shell command that prints a PR's URL for `{ref}`, so `brief pr add` takes a number; unset, it needs the URL. |
-| `name` | `""` | Shell command that prints a new lemon's name; unset uses a random two-word WordyBin. |
+| `name` | `""` | Shell command that prints a new lemon's name when name words and [`[name-bundles]`](#name-bundles) give none; unset uses a random two-word WordyBin. |
 | `name_idle_days` | `14` | Days a lemon's brief can sit idle, with no live session, before a new lemon may take its name; `0` never frees one. |
 | `archive_idle_days` | `14` | Days a brief can go unused before the scout host's daily sweep moves it and its mailbox to `~/.lemons/attic/YYYY-MM/`; `0` never sweeps. In use means a live session or harness, a Status that waits on someone (`blocked`, `alert`, `merge`, `approve`, `outside`, `running`), or within the window: created, Status changed, session activity, attached, or a message in its mailbox. `place toss` archives the briefs of the lemons it ends at once. Only a brief the database records is ever archived, so a run against a database that has never recorded those briefs moves none. |
 | `archive_sweep_max` | `20` | The most briefs one daily sweep may move. A sweep that finds more moves none and says so in the inbox, with the command that lists them; `0` never limits it. |
@@ -592,8 +592,8 @@ must be letters, digits, `_` and `-` only. A first letter in lowercase is capita
 name with no letter to capitalize is refused, so a name never looks like a slug. A non-zero exit, nothing printed,
 another character, or more than 5 seconds stops the brief from being created.
 With `name` set, `brief id --set` takes any such name, capitalized the same way. Name words
-(`--name-words`, or a parent's `Name words:` line) come before `name`; it runs when
-they give no free name.
+(`--name-words`, or a parent's `Name words:` line) and [`[name-bundles]`](#name-bundles)
+come before `name`; it runs when they give no free name.
 
 ```toml
 [brief]
@@ -652,6 +652,43 @@ rank = 65
 name = "outside"
 attention = true
 ```
+
+## `[name-bundles]`
+
+A *bundle* is a named set of five- and three-letter words, usually on one theme. With
+bundles selected, a new lemon's name is a five-letter word and a three-letter word
+drawn from them, whichever command gives its brief an ID, including `brief id --reroll`.
+Name words come first (see "Names" in `docs/for-lemons.md`), and `[brief] name` or a
+random WordyBin follows when the bundles give no free name.
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `choose_from` | `[]` | The bundles new names are drawn from; empty, no name comes from a bundle. |
+| `mix` | `"remix"` | `"remix"` picks a bundle for each half of a name separately; `"pure"` takes both halves from one bundle. |
+| `dir` | `bundles/` beside `config.toml` | The folder of bundle files. A relative path starts from the folder `config.toml` is in. |
+
+```toml
+[name-bundles]
+choose_from = ["sea", "bakery"]
+mix = "pure"
+```
+
+Each `<name>.txt` in `dir` is the bundle `<name>`, one word a line, in any case. A
+line that isn't a single five- or three-letter word of the letters A to Z is skipped,
+and a repeated word counts once. A file whose name starts with a dot, such as macOS's
+`._sea.txt`, is not a bundle. `wordybin` is built in: WordyBin's own 512 five-letter
+and 128 three-letter words. A file named `wordybin.txt` is ignored.
+
+Under `remix`, each half picks one of the selected bundles that has words of its
+length, each as likely as the others, then a random word from it. With a theme and
+`wordybin` selected, each half is a theme word half the time, so about three names in
+four hold one. Under `pure`, each name picks one bundle and takes both words from it.
+
+A name drawn from bundles is never one an active lemon holds (see `name_idle_days`).
+When every name the selection makes is held, the command says so on stderr. A selected
+bundle that doesn't exist or can't be read is skipped with a warning on stderr. One
+with no words of a length is skipped, with a warning, for the half that needs them,
+and under `pure` altogether.
 
 ## `[inbox]`
 
