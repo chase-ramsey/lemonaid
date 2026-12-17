@@ -1286,7 +1286,8 @@ and before `[brief] name`, wherever a brief gets an ID, `brief id --reroll` incl
 When every name they make is held, `[brief] name` or a random WordyBin names the
 lemon, and stderr says so. `--name-bundles woodland,sea` on `brief new` or
 `brief id --reroll` draws one brief's name from those bundles instead, ahead of a
-parent's name words, which name it when the bundles run out. It can't be combined with
+parent's name words, which name it when the bundles run out; `choose_from` is
+not used for that brief. It can't be combined with
 `--name-words`, and a bundle that doesn't exist is an error.
 
 A lemon idle past the window can come back to find a newer lemon holding its name.

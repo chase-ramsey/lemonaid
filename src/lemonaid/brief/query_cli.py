@@ -57,7 +57,7 @@ def cmd_id(args: argparse.Namespace) -> None:
         if args.name_words and (args.set or not args.reroll):
             _fail(args, "--name-words goes with --reroll, not --set")
 
-        if args.name_bundles and (args.set or not args.reroll):
+        if args.name_bundles is not None and (args.set or not args.reroll):
             _fail(args, "--name-bundles goes with --reroll, not --set")
 
         try:

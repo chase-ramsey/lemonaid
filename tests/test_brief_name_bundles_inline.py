@@ -70,6 +70,22 @@ def test_when_the_bundles_run_out_the_parent_s_name_words_name_the_child(capsys)
     assert "Named SparkTea from the name words" in second["stderr"]
 
 
+def test_when_the_bundles_and_name_words_run_out_choose_from_is_not_used(parent, capsys):
+    parent.write_text(f"# hq\n\nLemon-ID: {_PARENT}\n")
+    get_config_path().write_text(
+        '[brief]\nname = "echo Marvin"\n[name-bundles]\nchoose_from = ["sea"]\n'
+    )
+    _child(capsys, "One", "--name-bundles", "woodland")
+
+    assert _child(capsys, "Two", "--name-bundles", "woodland")["name"] == "Marvin"
+
+
+def test_an_empty_selection_is_an_error(capsys):
+    result = _child(capsys, "One", "--name-bundles", "")
+
+    assert result["error"] == "--name-bundles names no bundle"
+
+
 def test_a_bundle_that_does_not_exist_fails_and_writes_nothing(capsys):
     result = _child(capsys, "One", "--name-bundles", "woodland,woodlnd")
 

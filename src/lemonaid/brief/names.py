@@ -96,7 +96,8 @@ def new(
     inline: tuple[str, ...] = (),
 ) -> str:
     """A name not in *held* (lowercased names): one from the bundles *inline* names, else
-    the best one *words* make, else one from `[name-bundles] choose_from`, else a fresh one.
+    the best one *words* make, else one from `[name-bundles] choose_from` (which *inline*
+    replaces), else a fresh one.
 
     Raises ValueError when `[brief] name` fails, prints a bad name, or keeps printing
     held ones.
@@ -111,8 +112,10 @@ def new(
         if name.lower() not in held:
             return name
 
-    if name := _from_bundles(
-        settings.choose_from, "[name-bundles] choose_from", settings, held, rng
+    if not inline and (
+        name := _from_bundles(
+            settings.choose_from, "[name-bundles] choose_from", settings, held, rng
+        )
     ):
         return name
 

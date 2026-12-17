@@ -9,7 +9,6 @@ from . import bundle_files
 def add_argument(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--name-bundles",
-        default="",
         metavar="BUNDLES",
         help="Draw the name from these bundles instead of [name-bundles] choose_from (sea,bakery)",
     )
@@ -18,7 +17,7 @@ def add_argument(parser: argparse.ArgumentParser) -> None:
 def given(args: argparse.Namespace) -> tuple[str, ...]:
     """The `--name-bundles` in *args*; raises ValueError for one that doesn't exist, or
     alongside `--name-words`."""
-    if not args.name_bundles:
+    if args.name_bundles is None:
         return ()
 
     if args.name_words:
