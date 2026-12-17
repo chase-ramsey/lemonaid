@@ -102,13 +102,14 @@ def new(held: abc.Container[str], words: name_words.Words = name_words.NONE) -> 
         if name.lower() not in held:
             return name
 
-    settings = load_config().name_bundles
+    config = load_config()
+    settings = config.name_bundles
     if name := _from_bundles(
         settings.choose_from, "[name-bundles] choose_from", settings, held, rng
     ):
         return name
 
-    command = _command()
+    command = config.brief.name.strip()
     for _ in range(_ATTEMPTS):
         name = _from_command(command) if command else wordybin.encode(os.urandom(2))
         if name.lower() not in held:

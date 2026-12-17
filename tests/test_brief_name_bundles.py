@@ -125,6 +125,16 @@ def test_when_every_name_is_taken_the_next_source_names_the_lemon(capsys):
     assert "every name [name-bundles] choose_from makes is held" in second["stderr"]
 
 
+def test_a_byte_order_mark_is_ignored_and_bad_bytes_spoil_only_their_line(capsys):
+    _bundle("sea", "")
+    (get_config_path().parent / "bundles" / "sea.txt").write_bytes(
+        b"\xef\xbb\xbfcoral\ncr\xffst\neel\n"
+    )
+    _config('[name-bundles]\nchoose_from = ["sea"]\n')
+
+    assert _child(capsys, "One")["name"] == "CoralEel"
+
+
 def test_a_missing_or_unreadable_bundle_is_skipped_with_a_warning(capsys):
     _bundle("sea", "coral\neel\n")
     _bundle("locked", "crust\nbun\n").chmod(0)
