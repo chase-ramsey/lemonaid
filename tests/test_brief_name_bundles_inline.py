@@ -70,7 +70,7 @@ def test_when_the_bundles_run_out_the_parent_s_name_words_name_the_child(capsys)
     assert "Named SparkTea from the name words" in second["stderr"]
 
 
-def test_when_the_bundles_and_name_words_run_out_choose_from_is_not_used(parent, capsys):
+def test_when_the_bundles_and_name_words_run_out_choose_from_names_it(parent, capsys):
     parent.write_text(f"# hq\n\nLemon-ID: {_PARENT}\n")
     get_config_path().write_text(
         '[brief]\nname = "echo Marvin"\n[name-bundles]\nchoose_from = ["sea"]\n'
@@ -79,8 +79,17 @@ def test_when_the_bundles_and_name_words_run_out_choose_from_is_not_used(parent,
 
     second = _child(capsys, "Two", "--name-bundles", "woodland")
 
-    assert second["name"] == "Marvin"
+    assert second["name"] == "CoralEel"
     assert "every name --name-bundles makes is held" in second["stderr"]
+
+
+def test_a_bundle_that_can_t_fill_a_half_warns_and_the_name_words_name_it(capsys):
+    _bundle("fives", "hazel\ncoral\n")
+
+    result = _child(capsys, "One", "--name-bundles", "fives")
+
+    assert result["name"] == "SparkTea"
+    assert "--name-bundles makes no name" in result["stderr"]
 
 
 def test_an_empty_selection_is_an_error(capsys):

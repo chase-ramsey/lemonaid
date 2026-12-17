@@ -1287,9 +1287,9 @@ When every name they make is held, `[brief] name` or a random WordyBin names the
 lemon, and stderr says so.
 
 `--name-bundles woodland,sea` on `brief new` or `brief id --reroll` draws that brief's
-name from those bundles in place of `choose_from`. On `brief new --child`, the parent's
-name words follow when the bundles run out. It can't be combined with `--name-words`,
-and a bundle that doesn't exist is an error.
+name from those bundles first. When they run out, the parent's name words (on
+`brief new --child`) and then `choose_from` follow. It can't be combined with
+`--name-words`, and a bundle that doesn't exist is an error.
 
 A lemon idle past the window can come back to find a newer lemon holding its name.
 It keeps the name. `brief attach`, `place open --brief`, `lemon start --brief`,

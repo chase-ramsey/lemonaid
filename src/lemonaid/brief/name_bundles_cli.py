@@ -1,4 +1,4 @@
-"""`--name-bundles`: the bundles one brief's name is drawn from, in place of `choose_from`."""
+"""`--name-bundles`: the bundles one brief's name is drawn from, ahead of `choose_from`."""
 
 import argparse
 
@@ -10,7 +10,7 @@ def add_argument(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--name-bundles",
         metavar="BUNDLES",
-        help="Draw the name from these bundles instead of [name-bundles] choose_from (sea,bakery)",
+        help="Draw the name from these bundles before [name-bundles] choose_from (sea,bakery)",
     )
 
 
