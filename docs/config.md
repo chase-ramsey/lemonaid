@@ -552,7 +552,7 @@ See [keybindings.md](keybindings.md) for the other keys and conflict warnings.
 |-----|---------|-------------|
 | `pr_state` | `""` | Shell command that prints a PR's state for `{ref}`; unset shows PR numbers without a state. |
 | `pr_url` | `""` | Shell command that prints a PR's URL for `{ref}`, so `brief pr add` takes a number; unset, it needs the URL. |
-| `name` | `""` | Shell command that prints a new lemon's name; unset uses a random two-word WordyBin. |
+| `name` | `""` | Shell command that prints a new lemon's name when name words and [`[name-bundles]`](#name-bundles) give none; unset uses a random two-word WordyBin. |
 | `name_idle_days` | `14` | Days a lemon's brief can sit idle, with no live session, before a new lemon may take its name; `0` never frees one. |
 | `archive_idle_days` | `14` | Days a brief can go unused before the scout host's daily sweep moves it and its mailbox to `~/.lemons/attic/YYYY-MM/`; `0` never sweeps. In use means a live session or harness, a Status that waits on someone (`blocked`, `alert`, `merge`, `approve`, `outside`, `running`), or within the window: created, Status changed, session activity, attached, or a message in its mailbox. `place toss` archives the briefs of the lemons it ends at once. Only a brief the database records is ever archived, so a run against a database that has never recorded those briefs moves none. |
 | `archive_sweep_max` | `20` | The most briefs one daily sweep may move. A sweep that finds more moves none and says so in the inbox, with the command that lists them; `0` never limits it. |
@@ -656,8 +656,10 @@ attention = true
 ## `[name-bundles]`
 
 A *bundle* is a named set of five- and three-letter words, such as a theme. With
-bundles selected, every new lemon's name is a five-letter word and a three-letter word
+bundles selected, a new lemon's name is a five-letter word and a three-letter word
 drawn from them, whichever command gives its brief an ID, including `brief id --reroll`.
+Name words come first, and `[brief] name` or a random WordyBin follows when the
+bundles give no free name.
 
 | Key | Default | Description |
 |-----|---------|-------------|
@@ -677,16 +679,18 @@ and a repeated word counts once. `wordybin` is built in: WordyBin's own 512 and 
 words. A file named `wordybin.txt` is ignored.
 
 Under `remix`, each half picks one of the selected bundles that has words of its
-length, each as likely as the others, then a random word from it. With a 50-word
-theme and `wordybin` selected, about half the names hold a theme word. Under `pure`,
+length, each as likely as the others, then a random word from it. With a theme and
+`wordybin` selected, each half is a theme word half the time, so about three names in
+four hold one. Under `pure`,
 each name picks one bundle and takes both words from it.
 
 A name drawn from bundles is never one an active lemon holds (see `name_idle_days`).
 When every name the selection makes is held, `[brief] name` names the lemon, or a
 random WordyBin if that is unset, and the command says so on stderr. A selected bundle
-that doesn't exist, can't be read, or has no words of a length a half needs is skipped
-with a warning on stderr. A parent's name words and `--name-words` come first; see
-"Names" in `docs/for-lemons.md`.
+that doesn't exist or can't be read is skipped with a warning on stderr. One with no
+words of a length is skipped, with a warning, for the half that needs them, and under
+`pure` altogether. A parent's name words and `--name-words` come first; see "Names" in
+`docs/for-lemons.md`.
 
 ## `[inbox]`
 

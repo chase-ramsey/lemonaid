@@ -750,7 +750,7 @@ lemonaid brief attach --self <file>            # attach an existing one (relativ
 lemonaid brief attach --session work:4 <file>  # on another lemon's behalf; the window picks one of several
 lemonaid brief attach --force --self <file>    # take a brief another running session holds (refused otherwise)
 lemonaid brief id --channel <channel>          # print the stable ID stored in its brief
-lemonaid brief id --self --reroll              # new random WordyBin; the old ID keeps working (--set AuditInk picks one)
+lemonaid brief id --self --reroll              # new name, as for a new brief; the old ID keeps working (--set AuditInk picks one)
 lemonaid brief new --child --name-words audit,check,ink,web "Review it"  # name it from these words; see Names
 lemonaid brief status --self blocked            # Status: blocked  (running | blocked | merge | approve | outside | alert | done | clear)
 lemonaid brief bullet add --self "Next" "open the PR"       # under any heading; Done adds at the top
@@ -1253,8 +1253,8 @@ Use `running` when nothing waits on your user but you are minding a pipeline run
 process; name it and its tmux `session:window` under `Running`, whose first line its card shows.
 
 New briefs include a name and a readable slug, such as
-`Lemon-ID: SkullHen.billing-retries`, generated from two random bytes and
-the brief filename. Older briefs put the slug first
+`Lemon-ID: SkullHen.billing-retries`, generated from two random bytes (or the
+sources under "Names" below) and the brief filename. Older briefs put the slug first
 (`billing-retries.SkullHen`) and keep it; lemonaid reads both, telling them
 apart because a slug is always lowercase letters, digits and `-`, and a name never is. The slug omits the leading date and is trimmed to about
 40 characters at a hyphen boundary. `[brief] name` in the config replaces the

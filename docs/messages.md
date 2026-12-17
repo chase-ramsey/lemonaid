@@ -33,7 +33,7 @@ character, or leading dot.
 and `--reroll --name-words audit,ink,web` takes the first free pair of those words. It
 refuses an ID another lemon has, or had, and a name an active lemon holds under any slug
 (see "Names" in `docs/for-lemons.md`). With `[brief] name` set, `--reroll` asks that
-command for the new name and `--set` takes any name of letters, digits, `_` and `-`. Everything recorded against the old ID moves to the new one:
+command for the new name when name words and bundles give none, and `--set` takes any name of letters, digits, `_` and `-`. Everything recorded against the old ID moves to the new one:
 
 - the brief's `Lemon-ID:` line;
 - the mailbox folder, with its pending messages and `done/`;
