@@ -44,12 +44,15 @@ def shaped(text: str) -> str:
 def by_length(entries: abc.Iterable[str]) -> Words:
     """*entries* as five-letter words and three-letter words, lowercased, in order and without
     repeats; anything else is malformed, kept as written."""
-    entries = list(entries)
-    words = [e.lower() for e in entries if _WORD.fullmatch(e)]
+    words: list[str] = []
+    malformed: list[str] = []
+    for entry in entries:
+        (words if _WORD.fullmatch(entry) else malformed).append(entry)
+    lowered = [w.lower() for w in words]
     return Words(
-        fives=tuple(dict.fromkeys(w for w in words if len(w) == 5)),
-        threes=tuple(dict.fromkeys(w for w in words if len(w) == 3)),
-        malformed=tuple(e for e in entries if not _WORD.fullmatch(e)),
+        fives=tuple(dict.fromkeys(w for w in lowered if len(w) == 5)),
+        threes=tuple(dict.fromkeys(w for w in lowered if len(w) == 3)),
+        malformed=tuple(malformed),
     )
 
 
@@ -102,8 +105,8 @@ def names(words: Words, rng: random.Random) -> abc.Iterator[str]:
     if not words.fives and not words.threes:
         return
 
-    fives = list(words.fives) or rng.sample(_wordybin_fives(), 512)
-    threes = list(words.threes) or rng.sample(_wordybin_threes(), 128)
+    fives = list(words.fives) or rng.sample(wordybin_words().fives, 512)
+    threes = list(words.threes) or rng.sample(wordybin_words().threes, 128)
     ranked = sorted(
         ((i, j) for i in range(len(fives)) for j in range(len(threes))),
         key=lambda ij: (ij[0] + ij[1], ij[0]),

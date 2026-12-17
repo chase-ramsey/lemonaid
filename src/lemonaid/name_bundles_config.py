@@ -26,10 +26,13 @@ def _choose_from(raw: object) -> tuple[str, ...]:
         _warn("choose_from", f"a list of bundle names, not {raw!r}")
         return ()
 
+    kept = []
     for item in raw:
-        if not isinstance(item, str) or not item.strip():
+        if isinstance(item, str) and item.strip():
+            kept.append(item.strip())
+        else:
             print(f"Warning: [name-bundles] choose_from: ignoring {item!r}", file=sys.stderr)
-    return tuple(dict.fromkeys(i.strip() for i in raw if isinstance(i, str) and i.strip()))
+    return tuple(dict.fromkeys(kept))
 
 
 def _mix(raw: object) -> Mix:

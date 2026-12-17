@@ -26,11 +26,18 @@ def parse(text: str) -> name_words.Words:
     return name_words.by_length(line.strip() for line in text.splitlines() if line.strip())
 
 
+def _missing(bundle: name_words.Words) -> list[str]:
+    """The lengths, "five" and "three", *bundle* has no words of."""
+    return [
+        length for length, words in (("five", bundle.fives), ("three", bundle.threes)) if not words
+    ]
+
+
 def _groups(selected: abc.Sequence[name_words.Words], mix: name_bundles_config.Mix) -> list[_Group]:
     """Under `remix` all of *selected* together, under `pure` each bundle alone; a group
     that can't fill both halves is left out."""
     if mix == "pure":
-        return [(bundle,) for bundle in selected if bundle.fives and bundle.threes]
+        return [(bundle,) for bundle in selected if not _missing(bundle)]
 
     if any(b.fives for b in selected) and any(b.threes for b in selected):
         return [tuple(selected)]
@@ -48,10 +55,16 @@ def _draw(group: _Group, rng: random.Random) -> str:
     return name_words.name(rng.choice(fives), rng.choice(threes))
 
 
-def _every(group: _Group) -> set[str]:
-    fives = {five for bundle in group for five in bundle.fives}
-    threes = {three for bundle in group for three in bundle.threes}
-    return {name_words.name(five, three) for five in fives for three in threes}
+def _search(group: _Group, held: abc.Container[str], rng: random.Random) -> str:
+    """A free name *group* makes, trying its five-letter words in random order; "" if none."""
+    fives = sorted({five for bundle in group for five in bundle.fives})
+    threes = sorted({three for bundle in group for three in bundle.threes})
+    rng.shuffle(fives)
+    for five in fives:
+        if free_threes := [t for t in threes if name_words.name(five, t).lower() not in held]:
+            return name_words.name(five, rng.choice(free_threes))
+
+    return ""
 
 
 def free(
@@ -62,8 +75,8 @@ def free(
 ) -> str:
     """A name *selected* makes that isn't in *held* (lowercased names), or "" when none is free.
 
-    Draws keep the odds *mix* sets. Once several in a row are held, the name is instead
-    picked at random from every free one, so the last free name is still found.
+    Draws keep the odds *mix* sets. Once several in a row are held, the groups are
+    searched in random order instead, so the last free name is still found.
     """
     groups = _groups(selected, mix)
     if not groups:
@@ -74,8 +87,8 @@ def free(
         if name.lower() not in held:
             return name
 
-    left = sorted(name for group in groups for name in _every(group) if name.lower() not in held)
-    return rng.choice(left) if left else ""
+    rng.shuffle(groups)
+    return next((name for group in groups if (name := _search(group, held, rng))), "")
 
 
 def problems(
@@ -84,11 +97,7 @@ def problems(
     """Each bundle in *selected* that lacks words of a length a half needs, and what that costs."""
     found = []
     for name, bundle in selected.items():
-        missing = [
-            length
-            for length, words in (("five", bundle.fives), ("three", bundle.threes))
-            if not words
-        ]
+        missing = _missing(bundle)
         if len(missing) == 2:
             found.append(f"bundle {name} has no five- or three-letter words; skipping it")
         elif missing and mix == "pure":
