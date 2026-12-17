@@ -15,13 +15,13 @@ from . import name_words
 _DRAWS = 20
 
 # The bundles one name's two halves may come from.
-_Group = tuple[name_words.Words, ...]
+_Pool = tuple[name_words.Words, ...]
 
 
 def parse(text: str) -> name_words.Words:
     """A bundle file's words; a line that isn't one five- or three-letter word is malformed.
 
-    Blank lines are ignored, case too, and a repeated word counts once.
+    Blank lines are skipped, case is ignored, and a repeated word counts once.
     """
     return name_words.by_length(line.strip() for line in text.splitlines() if line.strip())
 
@@ -33,8 +33,8 @@ def _missing(bundle: name_words.Words) -> list[str]:
     ]
 
 
-def _groups(selected: abc.Sequence[name_words.Words], mix: name_bundles_config.Mix) -> list[_Group]:
-    """Under `remix` all of *selected* together, under `pure` each bundle alone; a group
+def _pools(selected: abc.Sequence[name_words.Words], mix: name_bundles_config.Mix) -> list[_Pool]:
+    """Under `remix` all of *selected* together, under `pure` each bundle alone; a pool
     that can't fill both halves is left out."""
     if mix == "pure":
         return [(bundle,) for bundle in selected if not _missing(bundle)]
@@ -46,19 +46,19 @@ def _groups(selected: abc.Sequence[name_words.Words], mix: name_bundles_config.M
 
 
 def makes_names(selected: abc.Sequence[name_words.Words], mix: name_bundles_config.Mix) -> bool:
-    return bool(_groups(selected, mix))
+    return bool(_pools(selected, mix))
 
 
-def _draw(group: _Group, rng: random.Random) -> str:
-    fives = rng.choice([bundle for bundle in group if bundle.fives]).fives
-    threes = rng.choice([bundle for bundle in group if bundle.threes]).threes
+def _draw(pool: _Pool, rng: random.Random) -> str:
+    fives = rng.choice([bundle for bundle in pool if bundle.fives]).fives
+    threes = rng.choice([bundle for bundle in pool if bundle.threes]).threes
     return name_words.name(rng.choice(fives), rng.choice(threes))
 
 
-def _search(group: _Group, held: abc.Container[str], rng: random.Random) -> str:
-    """A free name *group* makes, trying its five-letter words in random order; "" if none."""
-    fives = sorted({five for bundle in group for five in bundle.fives})
-    threes = sorted({three for bundle in group for three in bundle.threes})
+def _search(pool: _Pool, held: abc.Container[str], rng: random.Random) -> str:
+    """A free name *pool* makes, trying its five-letter words in random order; "" if none."""
+    fives = sorted({five for bundle in pool for five in bundle.fives})
+    threes = sorted({three for bundle in pool for three in bundle.threes})
     rng.shuffle(fives)
     for five in fives:
         if free_threes := [t for t in threes if name_words.name(five, t).lower() not in held]:
@@ -75,26 +75,26 @@ def free(
 ) -> str:
     """A name *selected* makes that isn't in *held* (lowercased names), or "" when none is free.
 
-    Draws keep the odds *mix* sets. Once several in a row are held, the groups are
+    Draws keep the odds *mix* sets. Once several in a row are held, the pools are
     searched in random order instead, so the last free name is still found.
     """
-    groups = _groups(selected, mix)
-    if not groups:
+    pools = _pools(selected, mix)
+    if not pools:
         return ""
 
     for _ in range(_DRAWS):
-        name = _draw(rng.choice(groups), rng)
+        name = _draw(rng.choice(pools), rng)
         if name.lower() not in held:
             return name
 
-    rng.shuffle(groups)
-    return next((name for group in groups if (name := _search(group, held, rng))), "")
+    rng.shuffle(pools)
+    return next((name for pool in pools if (name := _search(pool, held, rng))), "")
 
 
 def problems(
     selected: abc.Mapping[str, name_words.Words], mix: name_bundles_config.Mix
 ) -> list[str]:
-    """Each bundle in *selected* that lacks words of a length a half needs, and what that costs."""
+    """A warning for each bundle in *selected* that lacks words of a length, saying what is skipped."""
     found = []
     for name, bundle in selected.items():
         missing = _missing(bundle)

@@ -10,7 +10,7 @@ Mix = ty.Literal["remix", "pure"]
 
 @dataclass(frozen=True)
 class NameBundlesConfig:
-    choose_from: tuple[str, ...] = ()  # none leaves naming as it was
+    choose_from: tuple[str, ...] = ()  # empty: no name comes from a bundle
     mix: Mix = "remix"  # remix: each half from any selected bundle; pure: both from one
     dir: Path | None = None  # None is `bundles/` beside the config file
 

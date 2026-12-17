@@ -28,7 +28,7 @@ def _is_file(entry: Path) -> bool:
         return False
 
 
-def names(folder: Path) -> list[str]:
+def bundle_names(folder: Path) -> list[str]:
     """`wordybin`, then the name of each `<name>.txt` file in *folder*, sorted."""
     try:
         entries = list(folder.iterdir())
@@ -46,7 +46,7 @@ def names(folder: Path) -> list[str]:
 def read(folder: Path, wanted: tuple[str, ...]) -> Found:
     """The bundles named *wanted* in *folder*. A name must match a file exactly, so none
     can reach outside it. Bytes that aren't UTF-8 spoil only their own lines."""
-    available = set(names(folder))
+    available = set(bundle_names(folder))
     found: dict[str, name_words.Words] = {}
     problems = []
     for name in wanted:

@@ -122,7 +122,7 @@ def test_when_every_name_is_taken_the_next_source_names_the_lemon(capsys):
     second = _child(capsys, "Two")
 
     assert (first["name"], second["name"]) == ("CoralEel", "Marvin")
-    assert "every name [name-bundles] choose_from makes is taken" in second["stderr"]
+    assert "every name [name-bundles] choose_from makes is held" in second["stderr"]
 
 
 def test_a_missing_or_unreadable_bundle_is_skipped_with_a_warning(capsys):

@@ -291,7 +291,7 @@ class BriefConfig:
     # caller's directory. Lets `brief pr add` take a number instead of a URL.
     pr_url: str = ""
     # Shell command printing a new lemon's name, the part of its Lemon-ID after
-    # the dot. Unset names it with a random two-word WordyBin. `[name-bundles]` comes first.
+    # the dot. Unset names it with a random two-word WordyBin. Name words and `[name-bundles]` come first.
     name: str = ""
     # Days a lemon's brief can sit idle, with no session live, before its name
     # may go to a new lemon. 0 never frees a name.

@@ -63,17 +63,17 @@ def _warn(message: str) -> None:
 
 
 def _from_bundles(
-    chosen: tuple[str, ...],
+    selection: tuple[str, ...],
     source: str,
     settings: name_bundles_config.NameBundlesConfig,
     held: abc.Container[str],
     rng: random.Random,
 ) -> str:
-    """A free name from the bundles *chosen*, or "" after saying on stderr why there is none."""
-    if not chosen:
+    """A free name from the bundles *selection* names, or "" after saying on stderr why there is none."""
+    if not selection:
         return ""
 
-    found = bundle_files.read(bundle_files.directory(settings), chosen)
+    found = bundle_files.read(bundle_files.directory(settings), selection)
     for problem in found.problems:
         _warn(f"{source}: {problem}; skipping it")
     for problem in bundles.problems(found.bundles, settings.mix):
@@ -84,9 +84,9 @@ def _from_bundles(
         return name
 
     if bundles.makes_names(selected, settings.mix):
-        _warn(f"every name {source} makes is taken; naming the lemon another way")
+        _warn(f"every name {source} makes is held; the next name source names the lemon")
     else:
-        _warn(f"{source} makes no name; naming the lemon another way")
+        _warn(f"{source} makes no name; the next name source names the lemon")
     return ""
 
 

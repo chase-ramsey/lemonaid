@@ -46,7 +46,7 @@ is left behind. The reroll holds the lock every brief and message write takes, s
 halfway through it.
 
 A running `mailbox watch` for the old ID exits with `Lemon-ID changed to <new>; rearm the waiter`.
-The command prints the old and new signing names (the WordyBin halves); pass the old one to
+The command prints the old and new signing names (the name halves); pass the old one to
 doc waiters as `--legacy`.
 
 ```bash

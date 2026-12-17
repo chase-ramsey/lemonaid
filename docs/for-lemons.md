@@ -1253,8 +1253,8 @@ Use `running` when nothing waits on your user but you are minding a pipeline run
 process; name it and its tmux `session:window` under `Running`, whose first line its card shows.
 
 New briefs include a name and a readable slug, such as
-`Lemon-ID: SkullHen.billing-retries`, generated from two random bytes (or the
-sources under "Names" below) and the brief filename. Older briefs put the slug first
+`Lemon-ID: SkullHen.billing-retries`, generated from a name (see "Names" below) and
+the brief filename. Older briefs put the slug first
 (`billing-retries.SkullHen`) and keep it; lemonaid reads both, telling them
 apart because a slug is always lowercase letters, digits and `-`, and a name never is. The slug omits the leading date and is trimmed to about
 40 characters at a hyphen boundary. `[brief] name` in the config replaces the
@@ -1274,8 +1274,8 @@ under `name-words` in the lead's brief frontmatter (a list: `audit`, `check`, `i
 five-letter word and three-letter word make a name (`AuditInk`); they need not be
 WordyBin's. Pairs go in order of the sum of the words' places, and a pair an active
 lemon holds is skipped. With words of only one length, the other half is a random
-WordyBin word. When every pair is held, the name comes from the next source below.
-The command says on stderr which it did. A word that is not five or three letters is an error on
+WordyBin word. When every pair is held, the name comes from the next source below,
+and the command says so on stderr. A word that is not five or three letters is an error on
 `--name-words`; on a `Name words:` line, `brief new --child` skips it and
 `brief check` reports it.
 

@@ -1,5 +1,7 @@
 """Words a lead suggests for its children's names, and the names they make.
 
+`by_length` and `wordybin_words` also serve name bundles (see `bundles`).
+
 A name is a five-letter word and a three-letter word, title-cased: `AuditInk`. The
 words need not be WordyBin's. A lead lists them, best first, on a `Name words:`
 line in its brief's header, or a caller passes them as `--name-words`.
