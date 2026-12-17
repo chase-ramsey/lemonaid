@@ -52,7 +52,11 @@ def _dir(raw: object) -> Path | None:
         _warn("dir", f"a folder, not {raw!r}")
         return None
 
-    return Path(raw).expanduser()
+    try:
+        return Path(raw).expanduser()
+    except RuntimeError as e:
+        print(f"Warning: [name-bundles] dir: {e}", file=sys.stderr)
+        return None
 
 
 def parse(data: object) -> NameBundlesConfig:

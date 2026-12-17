@@ -137,6 +137,20 @@ def test_a_missing_or_unreadable_bundle_is_skipped_with_a_warning(capsys):
     assert "[name-bundles] choose_from: can't read bundle locked" in result["stderr"]
 
 
+def test_a_txt_link_that_can_t_be_checked_is_left_out(capsys):
+    _bundle("sea", "coral\neel\n")
+    locked = get_config_path().parent / "locked"
+    locked.mkdir()
+    (get_config_path().parent / "bundles" / "stray.txt").symlink_to(locked / "inner.txt")
+    locked.chmod(0)
+    _config('[name-bundles]\nchoose_from = ["sea"]\n')
+
+    try:
+        assert _child(capsys, "One")["name"] == "CoralEel"
+    finally:
+        locked.chmod(0o700)
+
+
 def test_a_selection_that_can_fill_no_half_gives_way_to_the_next_source(capsys):
     _bundle("fives", "coral\nshell\n")
     _config('[brief]\nname = "echo Marvin"\n[name-bundles]\nchoose_from = ["fives"]\n')

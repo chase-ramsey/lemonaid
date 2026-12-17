@@ -21,6 +21,13 @@ def directory(settings: name_bundles_config.NameBundlesConfig) -> Path:
     return get_config_path().parent / (settings.dir or "bundles")
 
 
+def _is_file(entry: Path) -> bool:
+    try:
+        return entry.is_file()
+    except OSError:  # Python before 3.14 raises for a link into a folder it can't read
+        return False
+
+
 def names(folder: Path) -> list[str]:
     """`wordybin`, then the name of each `<name>.txt` file in *folder*, sorted."""
     try:
@@ -31,7 +38,7 @@ def names(folder: Path) -> list[str]:
     files = sorted(
         entry.stem
         for entry in entries
-        if entry.suffix == ".txt" and not entry.name.startswith(".") and entry.is_file()
+        if entry.suffix == ".txt" and not entry.name.startswith(".") and _is_file(entry)
     )
     return [BUILT_IN, *(name for name in files if name != BUILT_IN)]
 

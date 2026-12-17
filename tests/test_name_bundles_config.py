@@ -28,6 +28,11 @@ def test_bad_values_warn_and_fall_back(capsys):
     assert "[name-bundles] dir must be a folder" in err
 
 
+def test_a_dir_naming_an_unknown_user_warns(capsys):
+    assert name_bundles_config.parse({"dir": "~no-such-user-for-lemonaid/b"}).dir is None
+    assert "[name-bundles] dir:" in capsys.readouterr().err
+
+
 def test_a_value_that_is_not_a_table_warns_and_selects_nothing(capsys):
     assert name_bundles_config.parse(["sea"]) == name_bundles_config.NameBundlesConfig()
     assert "[name-bundles] must be a table" in capsys.readouterr().err
