@@ -56,9 +56,15 @@ def table(listed: abc.Sequence[Row]) -> str:
 
 def _notes(folder: Path, problems: abc.Sequence[str]) -> list[str]:
     notes = [f"Warning: {problem}" for problem in problems]
-    if not folder.is_dir():
+    try:
+        exists = folder.is_dir()
+        shadowed = exists and (folder / f"{bundle_files.BUILT_IN}.txt").is_file()
+    except OSError as e:  # Python before 3.14 raises for a folder it can't read
+        return [*notes, f"Can't read the bundle folder {folder}: {e.strerror or e}"]
+
+    if not exists:
         notes.append(f"No bundle folder at {folder}; only the built-in bundle is listed")
-    elif (folder / f"{bundle_files.BUILT_IN}.txt").is_file():
+    elif shadowed:
         notes.append(f"{bundle_files.BUILT_IN}.txt is ignored: {bundle_files.BUILT_IN} is built in")
     return notes
 

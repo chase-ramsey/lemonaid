@@ -75,3 +75,15 @@ def test_without_a_bundle_folder_only_wordybin_is_listed(capsys):
 
     assert [b["name"] for b in result["bundles"]] == ["wordybin"]
     assert "No bundle folder at " in err
+
+
+def test_a_folder_that_can_t_be_read_still_lists_wordybin(capsys):
+    folder = _folder()
+    (folder / "sea.txt").write_text(_sea(2, 1))
+    folder.chmod(0)
+    try:
+        result, _ = _listed(capsys)
+    finally:
+        folder.chmod(0o700)
+
+    assert [b["name"] for b in result["bundles"]] == ["wordybin"]
