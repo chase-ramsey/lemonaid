@@ -55,7 +55,11 @@ def _dir(raw: object) -> Path | None:
     return Path(raw).expanduser()
 
 
-def parse(data: dict) -> NameBundlesConfig:
+def parse(data: object) -> NameBundlesConfig:
+    if not isinstance(data, dict):
+        print("Warning: [name-bundles] must be a table", file=sys.stderr)
+        return NameBundlesConfig()
+
     return NameBundlesConfig(
         choose_from=_choose_from(data.get("choose_from")),
         mix=_mix(data.get("mix")),

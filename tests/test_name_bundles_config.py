@@ -28,6 +28,11 @@ def test_bad_values_warn_and_fall_back(capsys):
     assert "[name-bundles] dir must be a folder" in err
 
 
+def test_a_value_that_is_not_a_table_warns_and_selects_nothing(capsys):
+    assert name_bundles_config.parse(["sea"]) == name_bundles_config.NameBundlesConfig()
+    assert "[name-bundles] must be a table" in capsys.readouterr().err
+
+
 def test_a_bad_entry_is_skipped_with_a_warning(capsys):
     parsed = name_bundles_config.parse({"choose_from": ["sea", 7, ""]})
 
