@@ -691,8 +691,8 @@ with no words of a length is skipped, with a warning, for the half that needs th
 and under `pure` altogether.
 
 `--name-bundles sea,bakery` on `brief new` or `brief id --reroll` draws that one
-brief's name from the bundles it lists instead, ahead of name words; a bundle that
-doesn't exist fails the command.
+brief's name from the bundles it lists in place of `choose_from`, and ahead of a
+parent's name words; a bundle that doesn't exist fails the command.
 
 ## `[inbox]`
 

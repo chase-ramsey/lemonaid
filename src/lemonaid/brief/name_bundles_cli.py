@@ -3,7 +3,7 @@
 import argparse
 
 from ..config import load_config
-from . import bundle_files
+from . import bundle_files, bundles, identity
 
 
 def add_argument(parser: argparse.ArgumentParser) -> None:
@@ -15,8 +15,8 @@ def add_argument(parser: argparse.ArgumentParser) -> None:
 
 
 def given(args: argparse.Namespace) -> tuple[str, ...]:
-    """The `--name-bundles` in *args*; raises ValueError for one that doesn't exist, or
-    alongside `--name-words`."""
+    """The `--name-bundles` in *args*; raises ValueError when it names no bundle, names
+    one that doesn't exist, or comes with `--name-words`."""
     if args.name_bundles is None:
         return ()
 
@@ -31,8 +31,18 @@ def given(args: argparse.Namespace) -> tuple[str, ...]:
     available = bundle_files.bundle_names(folder)
     if missing := [name for name in selection if name not in available]:
         raise ValueError(
-            f"--name-bundles: no bundle {', '.join(missing)} in {folder};"
-            f" there is {', '.join(available)}"
+            f"--name-bundles: {folder} has no {', '.join(missing)};"
+            f" the bundles are {', '.join(available)}"
         )
 
     return selection
+
+
+def made(selection: tuple[str, ...], lemon_id: str) -> bool:
+    """Whether the bundles *selection* names could have made *lemon_id*'s name."""
+    if not selection:
+        return False
+
+    found = bundle_files.read(bundle_files.directory(load_config().name_bundles), selection)
+    name = identity.brief_name(lemon_id).lower()
+    return bundles.makes(list(found.bundles.values()), name)

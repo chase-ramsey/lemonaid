@@ -148,7 +148,8 @@ def _create(args: argparse.Namespace, today: datetime.date) -> tuple[Path, str, 
             print(
                 f"--author {target} names no lemon, so its PR row was left alone", file=sys.stderr
             )
-    name_words_cli.report(words, lemon_id, after_bundles=bool(inline))
+    if not name_bundles_cli.made(inline, lemon_id):
+        name_words_cli.report(words, lemon_id)
     if task_plan is None:
         return path, lemon_id, parent[0], {}
 

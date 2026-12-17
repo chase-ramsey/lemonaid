@@ -44,12 +44,8 @@ def of_parent(conn: sqlite3.Connection, parent_id: str) -> name_words.Words:
     return name_words.Words(fives=words.fives, threes=words.threes)
 
 
-def report(words: name_words.Words, lemon_id: str, *, after_bundles: bool = False) -> None:
-    """Say on stderr whether *lemon_id*'s name came from *words*.
-
-    *after_bundles*: `--name-bundles` came first, so a name not from *words* most likely
-    came from the bundles, and only a name from *words* is reported.
-    """
+def report(words: name_words.Words, lemon_id: str) -> None:
+    """Say on stderr whether *lemon_id*'s name came from *words*."""
     if words == name_words.NONE:
         return
 
@@ -57,5 +53,5 @@ def report(words: name_words.Words, lemon_id: str, *, after_bundles: bool = Fals
     five, three = name[:5].lower(), name[5:].lower()
     if (five in words.fives or not words.fives) and (three in words.threes or not words.threes):
         print(f"Named {name} from the name words", file=sys.stderr)
-    elif not after_bundles:
+    else:
         print(f"Every name the name words make is taken; named {name} instead", file=sys.stderr)

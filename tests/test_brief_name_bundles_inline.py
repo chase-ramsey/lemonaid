@@ -77,7 +77,10 @@ def test_when_the_bundles_and_name_words_run_out_choose_from_is_not_used(parent,
     )
     _child(capsys, "One", "--name-bundles", "woodland")
 
-    assert _child(capsys, "Two", "--name-bundles", "woodland")["name"] == "Marvin"
+    second = _child(capsys, "Two", "--name-bundles", "woodland")
+
+    assert second["name"] == "Marvin"
+    assert "every name --name-bundles makes is held" in second["stderr"]
 
 
 def test_an_empty_selection_is_an_error(capsys):
@@ -89,8 +92,7 @@ def test_an_empty_selection_is_an_error(capsys):
 def test_a_bundle_that_does_not_exist_fails_and_writes_nothing(capsys):
     result = _child(capsys, "One", "--name-bundles", "woodland,woodlnd")
 
-    assert "no bundle woodlnd in " in result["error"]
-    assert "there is wordybin, sea, woodland" in result["error"]
+    assert "has no woodlnd; the bundles are wordybin, sea, woodland" in result["error"]
     assert not list(store.briefs_dir().glob("*-one.md"))
 
 

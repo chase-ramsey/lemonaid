@@ -1284,11 +1284,12 @@ Your user may select name bundles, sets of themed words, in `[name-bundles]
 choose_from` (see `docs/config.md`). A name is then drawn from them, after name words
 and before `[brief] name`, wherever a brief gets an ID, `brief id --reroll` included.
 When every name they make is held, `[brief] name` or a random WordyBin names the
-lemon, and stderr says so. `--name-bundles woodland,sea` on `brief new` or
-`brief id --reroll` draws one brief's name from those bundles instead, ahead of a
-parent's name words, which name it when the bundles run out; `choose_from` is
-not used for that brief. It can't be combined with
-`--name-words`, and a bundle that doesn't exist is an error.
+lemon, and stderr says so.
+
+`--name-bundles woodland,sea` on `brief new` or `brief id --reroll` draws that brief's
+name from those bundles in place of `choose_from`. On `brief new --child`, the parent's
+name words follow when the bundles run out. It can't be combined with `--name-words`,
+and a bundle that doesn't exist is an error.
 
 A lemon idle past the window can come back to find a newer lemon holding its name.
 It keeps the name. `brief attach`, `place open --brief`, `lemon start --brief`,
