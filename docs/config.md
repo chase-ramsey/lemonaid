@@ -673,6 +673,9 @@ choose_from = ["sea", "bakery"]
 mix = "pure"
 ```
 
+`lemonaid brief bundles` lists the bundles you can select, with each one's count of
+five-letter words, three-letter words, names and skipped lines (`--json` for a script).
+
 Each `<name>.txt` in `dir` is the bundle `<name>`, one word a line, in any case. A
 line that isn't a single five- or three-letter word of the letters A to Z is skipped,
 and a repeated word counts once. A file whose name starts with a dot, such as macOS's
