@@ -18,6 +18,7 @@ from ..inbox.tui.briefs import brief_popup
 from . import (
     archive_cli,
     attached,
+    bundles_cli,
     dismiss,
     docs_cli,
     family,
@@ -257,6 +258,7 @@ def setup_parser(subparsers: argparse._SubParsersAction) -> None:
     )
     show_parser.set_defaults(func=cmd_show)
 
+    bundles_cli.add_parser(brief_subparsers)
     docs_cli.add_parser(brief_subparsers)
     lemons_cli.add_parser(brief_subparsers)
     statuses_cli.add_parser(brief_subparsers)

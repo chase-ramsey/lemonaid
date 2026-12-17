@@ -679,6 +679,10 @@ and a repeated word counts once. A file whose name starts with a dot, such as ma
 `._sea.txt`, is not a bundle. `wordybin` is built in: WordyBin's own 512 five-letter
 and 128 three-letter words. A file named `wordybin.txt` is ignored.
 
+`lemonaid brief bundles` lists the bundles you can select, with each one's count of
+five-letter words, three-letter words, the names it makes on its own, and non-blank
+lines skipped (`--json` for a script).
+
 Under `remix`, each half picks one of the selected bundles that has words of its
 length, each as likely as the others, then a random word from it. With a theme and
 `wordybin` selected, each half is a theme word half the time, so about three names in
