@@ -16,8 +16,8 @@ class Row:
     name: str
     fives: int
     threes: int
-    names: int
-    skipped: int  # lines that aren't one five- or three-letter word
+    names: int  # the names this bundle makes on its own
+    skipped: int  # non-blank lines that aren't one five- or three-letter word
     built_in: bool
 
 
