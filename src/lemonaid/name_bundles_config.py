@@ -1,0 +1,60 @@
+"""The `[name-bundles]` table: the word bundles new lemons' names are drawn from."""
+
+import sys
+import typing as ty
+from dataclasses import dataclass
+from pathlib import Path
+
+Mix = ty.Literal["remix", "pure"]
+
+
+@dataclass(frozen=True)
+class NameBundlesConfig:
+    choose_from: tuple[str, ...] = ()  # none leaves naming as it was
+    mix: Mix = "remix"  # remix: each half from any selected bundle; pure: both from one
+    dir: Path | None = None  # None is `bundles/` beside the config file
+
+
+def _warn(key: str, expected: str) -> None:
+    print(f"Warning: [name-bundles] {key} must be {expected}", file=sys.stderr)
+
+
+def _choose_from(raw: object) -> tuple[str, ...]:
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        _warn("choose_from", f"a list of bundle names, not {raw!r}")
+        return ()
+
+    for item in raw:
+        if not isinstance(item, str) or not item.strip():
+            print(f"Warning: [name-bundles] choose_from: ignoring {item!r}", file=sys.stderr)
+    return tuple(dict.fromkeys(i.strip() for i in raw if isinstance(i, str) and i.strip()))
+
+
+def _mix(raw: object) -> Mix:
+    if raw is None or raw == "remix":
+        return "remix"
+    if raw == "pure":
+        return "pure"
+
+    _warn("mix", f'"remix" or "pure", not {raw!r}; using "remix"')
+    return "remix"
+
+
+def _dir(raw: object) -> Path | None:
+    if raw is None or raw == "":
+        return None
+    if not isinstance(raw, str):
+        _warn("dir", f"a folder, not {raw!r}")
+        return None
+
+    return Path(raw).expanduser()
+
+
+def parse(data: dict) -> NameBundlesConfig:
+    return NameBundlesConfig(
+        choose_from=_choose_from(data.get("choose_from")),
+        mix=_mix(data.get("mix")),
+        dir=_dir(data.get("dir")),
+    )

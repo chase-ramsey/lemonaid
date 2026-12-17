@@ -27,7 +27,8 @@ character, or leading dot.
 
 ## Rerolling an ID
 
-`lemonaid brief id --self --reroll` gives a lemon a new random WordyBin, keeping the slug;
+`lemonaid brief id --self --reroll` gives a lemon a new random WordyBin, or a name from
+[`[name-bundles]`](config.md#name-bundles) when bundles are selected, keeping the slug;
 `--set AuditInk` picks a name (any five-letter word then three-letter word, in any case),
 and `--reroll --name-words audit,ink,web` takes the first free pair of those words. It
 refuses an ID another lemon has, or had, and a name an active lemon holds under any slug

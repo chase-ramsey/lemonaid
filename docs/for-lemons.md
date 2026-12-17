@@ -1274,10 +1274,16 @@ under `name-words` in the lead's brief frontmatter (a list: `audit`, `check`, `i
 five-letter word and three-letter word make a name (`AuditInk`); they need not be
 WordyBin's. Pairs go in order of the sum of the words' places, and a pair an active
 lemon holds is skipped. With words of only one length, the other half is a random
-WordyBin word. When every pair is held, the name is random. The command says on
-stderr which it did. A word that is not five or three letters is an error on
+WordyBin word. When every pair is held, the name comes from the next source below.
+The command says on stderr which it did. A word that is not five or three letters is an error on
 `--name-words`; on a `Name words:` line, `brief new --child` skips it and
 `brief check` reports it.
+
+Your user may select name bundles, sets of themed words, in `[name-bundles]
+choose_from` (see `docs/config.md`). A name is then drawn from them, after name words
+and before `[brief] name`, wherever a brief gets an ID, `brief id --reroll` included.
+When every name they make is held, `[brief] name` or a random WordyBin names the
+lemon, and stderr says so.
 
 A lemon idle past the window can come back to find a newer lemon holding its name.
 It keeps the name. `brief attach`, `place open --brief`, `lemon start --brief`,

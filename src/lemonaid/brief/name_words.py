@@ -6,6 +6,7 @@ line in its brief's header, or a caller passes them as `--name-words`.
 """
 
 import dataclasses
+import functools
 import random
 import re
 from collections import abc
@@ -40,14 +41,21 @@ def shaped(text: str) -> str:
     return name(match["five"], match["three"]) if match else ""
 
 
+def by_length(entries: abc.Iterable[str]) -> Words:
+    """*entries* as five-letter words and three-letter words, lowercased, in order and without
+    repeats; anything else is malformed, kept as written."""
+    entries = list(entries)
+    words = [e.lower() for e in entries if _WORD.fullmatch(e)]
+    return Words(
+        fives=tuple(dict.fromkeys(w for w in words if len(w) == 5)),
+        threes=tuple(dict.fromkeys(w for w in words if len(w) == 3)),
+        malformed=tuple(e for e in entries if not _WORD.fullmatch(e)),
+    )
+
+
 def parse(text: str) -> Words:
     """The words in *text*, separated by commas or spaces, in order and without repeats."""
-    words = list(dict.fromkeys(w.lower() for w in re.split(r"[\s,]+", text) if w))
-    return Words(
-        fives=tuple(w for w in words if _WORD.fullmatch(w) and len(w) == 5),
-        threes=tuple(w for w in words if _WORD.fullmatch(w) and len(w) == 3),
-        malformed=tuple(w for w in words if not _WORD.fullmatch(w)),
-    )
+    return by_length(dict.fromkeys(w.lower() for w in re.split(r"[\s,]+", text) if w))
 
 
 def read(text: str) -> Words | None:
@@ -77,6 +85,12 @@ def _wordybin_fives() -> list[str]:
 
 def _wordybin_threes() -> list[str]:
     return [wordybin.encode(bytes([0, i]))[5:].lower() for i in range(128)]
+
+
+@functools.cache
+def wordybin_words() -> Words:
+    """WordyBin's own lists: 512 five-letter words and 128 three-letter words."""
+    return Words(tuple(_wordybin_fives()), tuple(_wordybin_threes()))
 
 
 def names(words: Words, rng: random.Random) -> abc.Iterator[str]:

@@ -592,8 +592,8 @@ must be letters, digits, `_` and `-` only. A first letter in lowercase is capita
 name with no letter to capitalize is refused, so a name never looks like a slug. A non-zero exit, nothing printed,
 another character, or more than 5 seconds stops the brief from being created.
 With `name` set, `brief id --set` takes any such name, capitalized the same way. Name words
-(`--name-words`, or a parent's `Name words:` line) come before `name`; it runs when
-they give no free name.
+(`--name-words`, or a parent's `Name words:` line) and [`[name-bundles]`](#name-bundles)
+come before `name`; it runs when they give no free name.
 
 ```toml
 [brief]
@@ -652,6 +652,41 @@ rank = 65
 name = "outside"
 attention = true
 ```
+
+## `[name-bundles]`
+
+A *bundle* is a named set of five- and three-letter words, such as a theme. With
+bundles selected, every new lemon's name is a five-letter word and a three-letter word
+drawn from them, whichever command gives its brief an ID, including `brief id --reroll`.
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `choose_from` | `[]` | The bundles new names are drawn from; empty leaves naming as it is. |
+| `mix` | `"remix"` | `"remix"` picks a bundle for each half of a name separately; `"pure"` takes both halves from one bundle. |
+| `dir` | `bundles/` beside `config.toml` | The folder of bundle files. A relative path starts from the folder `config.toml` is in. |
+
+```toml
+[name-bundles]
+choose_from = ["sea", "bakery"]
+mix = "pure"
+```
+
+Each `<name>.txt` in `dir` is the bundle `<name>`, one word a line, in any case. A
+line that isn't a single five- or three-letter word of the letters A to Z is skipped,
+and a repeated word counts once. `wordybin` is built in: WordyBin's own 512 and 128
+words. A file named `wordybin.txt` is ignored.
+
+Under `remix`, each half picks one of the selected bundles that has words of its
+length, each as likely as the others, then a random word from it. With a 50-word
+theme and `wordybin` selected, about half the names hold a theme word. Under `pure`,
+each name picks one bundle and takes both words from it.
+
+A name drawn from bundles is never one an active lemon holds (see `name_idle_days`).
+When every name the selection makes is held, `[brief] name` names the lemon, or a
+random WordyBin if that is unset, and the command says so on stderr. A selected bundle
+that doesn't exist, can't be read, or has no words of a length a half needs is skipped
+with a warning on stderr. A parent's name words and `--name-words` come first; see
+"Names" in `docs/for-lemons.md`.
 
 ## `[inbox]`
 

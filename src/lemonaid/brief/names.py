@@ -1,22 +1,25 @@
-"""The name half of a Lemon-ID: from suggested words, `[brief] name`, or a random WordyBin.
+"""The name half of a Lemon-ID: from suggested words, name bundles, `[brief] name`, or a random WordyBin.
 
 lemonaid only needs a name to be short, unlikely to repeat, and safe in a Lemon-ID
 and in the shell commands briefs hand to lemons. A name is also how a lemon signs,
 so a new one never matches a name an active lemon holds (see `active_names`).
 `[brief] name` is a shell command printing one, for someone who wants their lemons
-named another way; the first word it prints is the name.
+named another way; the first word it prints is the name. `[name-bundles] choose_from`
+names lemons from bundles of themed words (see `bundles`), ahead of the command.
 """
 
 import os
 import random
 import re
 import subprocess
+import sys
 from collections import abc
 
 import wordybin
 
+from .. import name_bundles_config
 from ..config import load_config
-from . import name_words
+from . import bundle_files, bundles, name_words
 
 _TIMEOUT_SECONDS = 5
 _ATTEMPTS = 20
@@ -55,15 +58,55 @@ def _from_command(command: str) -> str:
     return _checked(name, f"[brief] name {command!r}")
 
 
+def _warn(message: str) -> None:
+    print(f"Warning: {message}", file=sys.stderr)
+
+
+def _from_bundles(
+    chosen: tuple[str, ...],
+    source: str,
+    settings: name_bundles_config.NameBundlesConfig,
+    held: abc.Container[str],
+    rng: random.Random,
+) -> str:
+    """A free name from the bundles *chosen*, or "" after saying on stderr why there is none."""
+    if not chosen:
+        return ""
+
+    found = bundle_files.read(bundle_files.directory(settings), chosen)
+    for problem in found.problems:
+        _warn(f"{source}: {problem}; skipping it")
+    for problem in bundles.problems(found.bundles, settings.mix):
+        _warn(f"{source}: {problem}")
+
+    selected = list(found.bundles.values())
+    if name := bundles.free(selected, settings.mix, held, rng):
+        return name
+
+    if bundles.makes_names(selected, settings.mix):
+        _warn(f"every name {source} makes is taken; naming the lemon another way")
+    else:
+        _warn(f"{source} makes no name; naming the lemon another way")
+    return ""
+
+
 def new(held: abc.Container[str], words: name_words.Words = name_words.NONE) -> str:
-    """A name not in *held* (lowercased names): the best one *words* make, else a fresh one.
+    """A name not in *held* (lowercased names): the best one *words* make, else one from
+    `[name-bundles] choose_from`, else a fresh one.
 
     Raises ValueError when `[brief] name` fails, prints a bad name, or keeps printing
     held ones.
     """
-    for name in name_words.names(words, random.Random()):
+    rng = random.Random()
+    for name in name_words.names(words, rng):
         if name.lower() not in held:
             return name
+
+    settings = load_config().name_bundles
+    if name := _from_bundles(
+        settings.choose_from, "[name-bundles] choose_from", settings, held, rng
+    ):
+        return name
 
     command = _command()
     for _ in range(_ATTEMPTS):
