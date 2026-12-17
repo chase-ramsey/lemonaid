@@ -133,11 +133,12 @@ def ensure(
     *,
     regenerate_on_collision: bool = False,
     words: name_words.Words = name_words.NONE,
+    inline: tuple[str, ...] = (),
 ) -> str:
     """Backfill a legacy brief once, serializing concurrent assignments in SQLite.
 
     A Lemon-ID made here, or one *regenerate_on_collision* lets it replace, never
-    takes a name an active lemon holds; *words* are the names to try first.
+    takes a name an active lemon holds; *inline* bundles and *words* are tried first.
     """
     path = _path(path)
     conn.execute("BEGIN IMMEDIATE")
@@ -156,10 +157,10 @@ def ensure(
 
         generated = (not in_file and not recorded) or regenerate_on_collision
         held = active_names.held(conn, path) if generated else set()
-        lemon_id = in_file or recorded or store.new_lemon_id(path, held, words)
+        lemon_id = in_file or recorded or store.new_lemon_id(path, held, words, inline)
         while True:
             if generated and brief_name(lemon_id).lower() in held:
-                lemon_id = store.new_lemon_id(path, held, words)
+                lemon_id = store.new_lemon_id(path, held, words, inline)
                 continue
 
             alias = conn.execute(

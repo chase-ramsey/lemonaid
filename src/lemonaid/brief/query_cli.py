@@ -5,7 +5,7 @@ import json
 import sys
 
 from ..inbox import db
-from . import attached, identity, name_words_cli, reroll, selector, store
+from . import attached, identity, name_bundles_cli, name_words_cli, reroll, selector, store
 
 
 def _fail(args: argparse.Namespace, error: str) -> None:
@@ -57,9 +57,14 @@ def cmd_id(args: argparse.Namespace) -> None:
         if args.name_words and (args.set or not args.reroll):
             _fail(args, "--name-words goes with --reroll, not --set")
 
+        if args.name_bundles and (args.set or not args.reroll):
+            _fail(args, "--name-bundles goes with --reroll, not --set")
+
         try:
             if args.reroll or args.set:
-                rerolled = reroll.reroll(conn, path, args.set, name_words_cli.given(args))
+                inline = name_bundles_cli.given(args)
+                words = name_words_cli.given(args)
+                rerolled = reroll.reroll(conn, path, args.set, words, inline)
                 lemon_id = rerolled.new_id
             else:
                 rerolled = None

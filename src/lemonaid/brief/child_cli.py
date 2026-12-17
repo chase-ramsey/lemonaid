@@ -16,7 +16,17 @@ from ..inbox import db
 from ..tasks.briefs import options_cli
 from ..tasks.model import ledger
 from ..watch import children_waiter
-from . import child, created, frontmatter, identity, lemon, name_words_cli, review_link, store
+from . import (
+    child,
+    created,
+    frontmatter,
+    identity,
+    lemon,
+    name_bundles_cli,
+    name_words_cli,
+    review_link,
+    store,
+)
 
 
 def _responsible(conn: sqlite3.Connection, parent_id: str) -> tuple[str, ...]:
@@ -64,6 +74,7 @@ def _create(args: argparse.Namespace, today: datetime.date) -> tuple[Path, str, 
     with db.connect() as conn:
         stamp = created.now(created.by(conn))
         responsible = _responsible(conn, parent[0])
+        inline = name_bundles_cli.given(args)
         words = (
             name_words_cli.given(args)
             if args.name_words
@@ -88,7 +99,7 @@ def _create(args: argparse.Namespace, today: datetime.date) -> tuple[Path, str, 
     name = store.slug(args.slug or title)
     try:
         planned = store.new_lemon_id(
-            store.briefs_dir() / f"{today.isoformat()}-{name}.md", words=words
+            store.briefs_dir() / f"{today.isoformat()}-{name}.md", words=words, inline=inline
         )
     except ValueError as e:
         raise child.Problem(str(e)) from None
@@ -103,7 +114,9 @@ def _create(args: argparse.Namespace, today: datetime.date) -> tuple[Path, str, 
 
     try:
         with db.connect() as conn:
-            lemon_id = identity.ensure(conn, path, regenerate_on_collision=True, words=words)
+            lemon_id = identity.ensure(
+                conn, path, regenerate_on_collision=True, words=words, inline=inline
+            )
         if lemon_id != planned:
             store.edit(
                 path,
@@ -135,7 +148,7 @@ def _create(args: argparse.Namespace, today: datetime.date) -> tuple[Path, str, 
             print(
                 f"--author {target} names no lemon, so its PR row was left alone", file=sys.stderr
             )
-    name_words_cli.report(words, lemon_id)
+    name_words_cli.report(words, lemon_id, after_bundles=bool(inline))
     if task_plan is None:
         return path, lemon_id, parent[0], {}
 

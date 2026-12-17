@@ -30,7 +30,8 @@ character, or leading dot.
 `lemonaid brief id --self --reroll` gives a lemon a new random WordyBin, or a name from
 [`[name-bundles]`](config.md#name-bundles) when bundles are selected, keeping the slug;
 `--set AuditInk` picks a name (any five-letter word then three-letter word, in any case),
-and `--reroll --name-words audit,ink,web` takes the first free pair of those words. It
+`--reroll --name-words audit,ink,web` takes the first free pair of those words, and
+`--reroll --name-bundles woodland` draws from those bundles. It
 refuses an ID another lemon has, or had, and a name an active lemon holds under any slug
 (see "Names" in `docs/for-lemons.md`). With `[brief] name` set, `--reroll` asks that
 command for the new name when name words and bundles give none, and `--set` takes any name of letters, digits, `_` and `-`. Everything recorded against the old ID moves to the new one:

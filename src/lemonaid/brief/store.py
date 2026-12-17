@@ -115,9 +115,10 @@ def new_lemon_id(
     path: Path,
     held: abc.Container[str] = frozenset(),
     words: name_words.Words = name_words.NONE,
+    inline: tuple[str, ...] = (),
 ) -> str:
     """Give a brief a short name plus a new name from `names`, none of those in *held*."""
-    return names.join_id(names.new(held, words), lemon_id_slug(path))
+    return names.join_id(names.new(held, words, inline), lemon_id_slug(path))
 
 
 def create_named(
@@ -150,6 +151,7 @@ def create(
     today: datetime.date,
     words: name_words.Words = name_words.NONE,
     created: abc.Callable[[str], str] = lambda lemon_id: "",
+    inline: tuple[str, ...] = (),
 ) -> Path:
     """A new brief from the template, named `<date>-<slug>.md`. Never overwrites.
 
@@ -157,7 +159,7 @@ def create(
     """
 
     def text(path: Path) -> str:
-        lemon_id = new_lemon_id(path, words=words)
+        lemon_id = new_lemon_id(path, words=words, inline=inline)
         line = created(lemon_id)
         return _TEMPLATE.format(
             title=title.strip(), lemon_id=lemon_id, created=f"{line}\n\n" if line else ""
