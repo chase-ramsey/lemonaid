@@ -37,7 +37,12 @@ def _taken(conn: sqlite3.Connection, name: str, slug: str) -> bool:
 
 
 def _new_id(
-    conn: sqlite3.Connection, path: Path, old_id: str, chosen: str, words: name_words.Words
+    conn: sqlite3.Connection,
+    path: Path,
+    old_id: str,
+    chosen: str,
+    words: name_words.Words,
+    inline: tuple[str, ...],
 ) -> str:
     old_name, old_description = names.split_id(old_id)
     slug = old_description if old_name else store.lemon_id_slug(path)
@@ -57,7 +62,7 @@ def _new_id(
         return new_id
 
     for _ in range(_ATTEMPTS):
-        name = names.new(held, words)
+        name = names.new(held, words, inline)
         if not _taken(conn, name, slug):
             return names.join_id(name, slug)
 
@@ -112,8 +117,10 @@ def reroll(
     path: Path,
     chosen: str = "",
     words: name_words.Words = name_words.NONE,
+    inline: tuple[str, ...] = (),
 ) -> Rerolled:
-    """Give the brief at *path* a new name: *chosen*, or the best free one *words* make, or a random one.
+    """Give the brief at *path* a new name: *chosen*, or one from the bundles *inline*
+    names, or the best free one *words* make, or one as for a new brief.
 
     Every brief and message write waits for this, so a message sent while it
     runs lands either before the move or behind the forward.
@@ -124,7 +131,7 @@ def reroll(
         conn.execute("BEGIN IMMEDIATE")
         moved = rewritten = False
         try:
-            new_id = _new_id(conn, path, old_id, chosen, words)
+            new_id = _new_id(conn, path, old_id, chosen, words, inline)
             _relabel(conn, path, old_id, new_id)
             moved = True
             _move_mailbox(old_id, new_id)

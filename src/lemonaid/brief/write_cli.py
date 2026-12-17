@@ -22,6 +22,7 @@ from . import (
     command,
     created,
     identity,
+    name_bundles_cli,
     name_clash,
     name_words_cli,
     po_box_switch,
@@ -128,6 +129,7 @@ def _cmd_new(args: argparse.Namespace) -> None:
         return
 
     try:
+        inline = name_bundles_cli.given(args)
         words = name_words_cli.given(args)
         with db.connect() as conn:
             caller = created.by(conn)
@@ -136,6 +138,7 @@ def _cmd_new(args: argparse.Namespace) -> None:
             datetime.date.today(),
             words,
             lambda lemon_id: created.now(caller or identity.brief_name(lemon_id)),
+            inline,
         )
     except FileExistsError as e:
         command.finish(args, {}, f"{e.filename} already exists; attach it instead")
@@ -146,7 +149,9 @@ def _cmd_new(args: argparse.Namespace) -> None:
 
     try:
         with db.connect() as conn:
-            lemon_id = identity.ensure(conn, path, regenerate_on_collision=True, words=words)
+            lemon_id = identity.ensure(
+                conn, path, regenerate_on_collision=True, words=words, inline=inline
+            )
     except BaseException:
         path.unlink(missing_ok=True)
         raise
@@ -194,6 +199,7 @@ def add_parsers(brief_subparsers: argparse._SubParsersAction) -> None:
         help="Reroll to this name, a five- and a three-letter word (e.g. AuditInk)",
     )
     name_words_cli.add_argument(own_id)
+    name_bundles_cli.add_argument(own_id)
     own_id.set_defaults(func=query_cli.cmd_id)
 
     attach = command.parser(brief_subparsers, "attach", "Attach a brief file to one lemon session")
@@ -213,6 +219,7 @@ def add_parsers(brief_subparsers: argparse._SubParsersAction) -> None:
     )
     new.add_argument("title", help="The task; the file is named <date>-<slug of title>.md")
     name_words_cli.add_argument(new)
+    name_bundles_cli.add_argument(new)
     child_cli.add_arguments(new)
     new.set_defaults(func=_cmd_new)
 

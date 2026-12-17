@@ -49,6 +49,12 @@ def makes_names(selected: abc.Sequence[name_words.Words], mix: name_bundles_conf
     return bool(_pools(selected, mix))
 
 
+def makes(selected: abc.Sequence[name_words.Words], name: str) -> bool:
+    """Whether some selected bundle has *name*'s five-letter half and some its three-letter half."""
+    five, three = name[:5].lower(), name[5:].lower()
+    return any(five in b.fives for b in selected) and any(three in b.threes for b in selected)
+
+
 def _draw(pool: _Pool, rng: random.Random) -> str:
     fives = rng.choice([bundle for bundle in pool if bundle.fives]).fives
     threes = rng.choice([bundle for bundle in pool if bundle.threes]).threes

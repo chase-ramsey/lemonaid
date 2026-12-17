@@ -90,20 +90,27 @@ def _from_bundles(
     return ""
 
 
-def new(held: abc.Container[str], words: name_words.Words = name_words.NONE) -> str:
-    """A name not in *held* (lowercased names): the best one *words* make, else one from
-    `[name-bundles] choose_from`, else a fresh one.
+def new(
+    held: abc.Container[str],
+    words: name_words.Words = name_words.NONE,
+    inline: tuple[str, ...] = (),
+) -> str:
+    """A name not in *held* (lowercased names): one from the bundles *inline* names, else
+    the best one *words* make, else one from `[name-bundles] choose_from`, else a fresh one.
 
     Raises ValueError when `[brief] name` fails, prints a bad name, or keeps printing
     held ones.
     """
     rng = random.Random()
+    config = load_config()
+    settings = config.name_bundles
+    if name := _from_bundles(inline, "--name-bundles", settings, held, rng):
+        return name
+
     for name in name_words.names(words, rng):
         if name.lower() not in held:
             return name
 
-    config = load_config()
-    settings = config.name_bundles
     if name := _from_bundles(
         settings.choose_from, "[name-bundles] choose_from", settings, held, rng
     ):

@@ -752,6 +752,7 @@ lemonaid brief attach --force --self <file>    # take a brief another running se
 lemonaid brief id --channel <channel>          # print the stable ID stored in its brief
 lemonaid brief id --self --reroll              # new name, as for a new brief; the old ID keeps working (--set AuditInk picks one)
 lemonaid brief new --child --name-words audit,check,ink,web "Review it"  # name it from these words; see Names
+lemonaid brief new --child --name-bundles woodland "Review it"  # name it from these bundles; see Names
 lemonaid brief status --self blocked            # Status: blocked  (running | blocked | merge | approve | outside | alert | done | clear)
 lemonaid brief bullet add --self "Next" "open the PR"       # under any heading; Done adds at the top
 lemonaid brief bullet set --self "open the PR" "PR #12 open" # replace the one bullet starting with that text
@@ -1284,6 +1285,11 @@ choose_from` (see `docs/config.md`). A name is then drawn from them, after name 
 and before `[brief] name`, wherever a brief gets an ID, `brief id --reroll` included.
 When every name they make is held, `[brief] name` or a random WordyBin names the
 lemon, and stderr says so.
+
+`--name-bundles woodland,sea` on `brief new` or `brief id --reroll` draws that brief's
+name from those bundles first. When they run out, the parent's name words (on
+`brief new --child`) and then `choose_from` follow. It can't be combined with
+`--name-words`, and a bundle that doesn't exist is an error.
 
 A lemon idle past the window can come back to find a newer lemon holding its name.
 It keeps the name. `brief attach`, `place open --brief`, `lemon start --brief`,

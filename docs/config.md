@@ -690,6 +690,10 @@ bundle that doesn't exist or can't be read is skipped with a warning on stderr. 
 with no words of a length is skipped, with a warning, for the half that needs them,
 and under `pure` altogether.
 
+`--name-bundles sea,bakery` on `brief new` or `brief id --reroll` draws that one
+brief's name from the bundles it lists, ahead of a parent's name words and
+`choose_from`; a bundle that doesn't exist fails the command.
+
 ## `[inbox]`
 
 | Key | Default | Description |
